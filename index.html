@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belajar MTKL XI</title>
+<script>try{var t=localStorage.getItem("mtkl11-theme");if(t&&t!=="navy")document.documentElement.dataset.accent=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: teman belajar yang sabar, setiap rumus bisa dicoba
+   IDEA: buku coretan MTKL yang hidup: bidang kompleks, vektor, bagan Horner, dan grid transformasi
+   PICTURE: bidang kompleks dengan panah, akar ke-n di lingkaran, segitiga asal vs bayangan
+   COLOUR: putih + navy (bisa diganti), emas aksen; hijau/merah hanya benar/salah
+   TYPE: Plus Jakarta Sans. LAYOUT: Beranda / Kompleks / Vektor / Polinom / Transgeo / Latihan */
+:root{color-scheme:light dark;
+  --bg:light-dark(#faf8f4,#0d1424);--sf:light-dark(#fff,#151e33);--sf2:light-dark(#fbfcfe,#1a2540);
+  --ink:light-dark(#1e293b,#e8edf7);--mu:light-dark(#64748b,#9aa8c2);--ln:light-dark(#e6eaf1,#26324d);--ln2:light-dark(#eef1f6,#1e2a44);
+  --red:light-dark(#0f1e3d,#5b8def);--red2:light-dark(#2f5fd0,#a9c4f7);--rbg:light-dark(#eef3fd,#1b2b4d);--rln:light-dark(#d6e1f7,#2c4170);
+  --gold:light-dark(#b7791f,#e6b84a);--gbg:light-dark(#fdf4e3,#32280f);
+  --ok:light-dark(#178a57,#4cc38a);--okbg:light-dark(#e6f6ee,#12301f);--bad:light-dark(#c62828,#ff7b7b);--badbg:light-dark(#fdecec,#3a1616);
+  --r:22px;--sh:0 1px 2px rgba(60,10,15,.05),0 6px 18px rgba(60,10,15,.06);--sh2:0 4px 8px rgba(60,10,15,.06),0 18px 40px rgba(60,10,15,.12);
+  --e:cubic-bezier(.22,.8,.24,1);--f:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root[data-accent=merah]{--bg:light-dark(#fbf7f3,#140c0d);--sf:light-dark(#fff,#1f1415);--sf2:light-dark(#fbf5f1,#261a1b);--ink:light-dark(#2a1517,#f6ecea);--mu:light-dark(#7c6567,#b8a2a3);--ln:light-dark(#efe4df,#382527);--ln2:light-dark(#f6efeb,#2c1e1f);--red:#c8102e;--red2:light-dark(#9e0b23,#ff6b7d);--rbg:light-dark(#fdedef,#3a1519);--rln:light-dark(#f7cdd3,#5c2229)}
+:root[data-accent=hijau]{--bg:light-dark(#f7faf7,#0c1510);--sf:light-dark(#fff,#132018);--sf2:light-dark(#f8fbf8,#18291f);--ink:light-dark(#17261d,#e6f2ea);--mu:light-dark(#5f7266,#9db5a5);--ln:light-dark(#e2ece5,#24382b);--ln2:light-dark(#edf4ef,#1c2e22);--red:light-dark(#166534,#4cc38a);--red2:light-dark(#15803d,#86e0ad);--rbg:light-dark(#e8f5ec,#16301f);--rln:light-dark(#c6e6d0,#24502f)}
+:root[data-accent=biru]{--bg:light-dark(#f8fafc,#0b1220);--sf:light-dark(#fff,#121b2e);--sf2:light-dark(#f8fafd,#17223a);--ink:light-dark(#0f172a,#e5ecf8);--mu:light-dark(#5b6b84,#98a8c4);--ln:light-dark(#e2e8f2,#24324e);--ln2:light-dark(#eef2f8,#1c2943);--red:light-dark(#1d4ed8,#6c9bff);--red2:light-dark(#2563eb,#a5c3ff);--rbg:light-dark(#eaf1ff,#18294d);--rln:light-dark(#cddcfb,#2a4373)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{overflow-x:clip;scroll-padding-top:80px}
+body{font-family:var(--f);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 18px;width:100%}
+main{flex:1}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+
+/* intro */
+#intro{position:fixed;inset:0;background:var(--red);z-index:200;display:grid;place-items:center;transition:transform .9s var(--e),opacity .9s var(--e)}
+#intro.done{transform:translateY(-100%);opacity:.6;pointer-events:none}
+#intro .t{color:#fff;font-size:clamp(22px,5vw,32px);font-weight:800;letter-spacing:-.02em;text-align:center;opacity:0;animation:up .7s .1s var(--e) forwards}
+#intro .s{color:rgba(255,255,255,.75);font-size:14px;text-align:center;margin-top:4px;opacity:0;animation:up .7s .25s var(--e) forwards}
+#intro .bar{width:150px;height:4px;border-radius:9px;background:rgba(255,255,255,.2);margin:18px auto 0;overflow:hidden}
+#intro .bar i{display:block;height:100%;width:0;background:#fff;animation:barIn 1s .2s var(--e) forwards}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes barIn{to{width:100%}}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+header.top.sc{border-bottom-color:var(--ln)}
+.top-in{display:flex;align-items:center;gap:14px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--red);display:grid;place-items:center;flex-shrink:0}
+.logo svg{width:20px;height:20px}
+nav.menu{display:flex;gap:2px;margin-left:auto;background:var(--sf);border:1px solid var(--ln);padding:4px;border-radius:999px;position:relative}
+nav.menu a{position:relative;z-index:1;padding:8px 15px;border-radius:999px;font-size:14px;font-weight:700;color:var(--mu);text-decoration:none;white-space:nowrap;transition:color .35s;min-height:38px;display:flex;align-items:center}
+nav.menu a.on{color:#fff}
+nav.menu .pill{position:absolute;z-index:0;top:4px;height:calc(100% - 8px);background:var(--red);border-radius:999px;transition:left .5s var(--e),width .5s var(--e)}
+.ibtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);display:grid;place-items:center;transition:transform .25s var(--e)}
+.ibtn:active{transform:scale(.94)}.ibtn svg{width:19px;height:19px}
+.ibtn.on{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:760px){.top-in{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}.brand .tx{font-size:14px}nav.menu{order:3;width:100%;margin-left:0}nav.menu a{flex:1;justify-content:center;padding:8px 6px;font-size:13.5px}.tools{margin-left:auto}}
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold));z-index:60;width:100%;transform:scaleX(0);transform-origin:left}
+
+/* pages */
+.page{display:none;padding-bottom:30px}.page.on{display:block}
+.page.enter{animation:pin .55s var(--e) both}
+.page.leave{display:block;animation:pout .24s ease both}
+@keyframes pin{from{opacity:0;transform:translateX(var(--dx,24px))}to{opacity:1;transform:none}}
+@keyframes pout{to{opacity:0;transform:translateX(calc(var(--dx,24px)*-1))}}
+.page.enter .st{animation:stIn .7s var(--e) both;animation-delay:calc(var(--i,0)*70ms + 80ms)}
+@keyframes stIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.phead{padding:40px 0 22px}
+.pnum{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;background:var(--sf);border:1px solid var(--ln);padding:5px 12px;border-radius:999px;margin-bottom:12px}
+.pnum b{color:var(--red)}
+.phead h1{font-size:clamp(30px,5vw,50px);letter-spacing:-.04em;line-height:1.05;font-weight:800;text-wrap:balance}
+.phead p{color:var(--mu);margin-top:8px;max-width:640px}
+
+/* common */
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh)}
+.lift{transition:transform .4s var(--e),box-shadow .4s var(--e)}.lift:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14.5px;border:1px solid var(--ln);background:var(--sf);text-decoration:none;transition:transform .25s var(--e),background .25s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.big{padding:14px 24px;font-size:16px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--rbg);color:var(--red2)}
+.badge.gold{background:var(--gbg);color:var(--gold)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--red);padding:6px 13px;border-radius:999px}
+.h4{font-size:15px;font-weight:800;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.h4::after{content:"";flex:1;height:1px;background:var(--ln)}
+.lead2{color:var(--ink);opacity:.85;margin-bottom:16px;max-width:680px}
+.hint{font-size:13px;color:var(--mu)}
+.scroll{overflow-x:auto}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--sf2);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
+.box h5{font-size:14.5px;font-weight:800;margin-bottom:4px}
+.box p,.box li{font-size:14.5px}
+.box ul{padding-left:18px}
+.box.red{background:var(--rbg);border-color:var(--rln)}
+.box.gold{background:var(--gbg);border-color:transparent}
+.tip{display:flex;gap:10px;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--gbg);font-size:14.5px}
+.tip b{color:var(--gold)}
+.tip .m{font-weight:800;color:var(--gold);flex-shrink:0}
+.detail{margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--rbg);border:1px solid var(--rln);font-size:15px;animation:fl .45s var(--e)}
+.detail b{color:var(--red2)}
+@keyframes fl{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:var(--sf);border:1px solid var(--ln);font-size:14px;font-weight:600}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip.ok{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.chip.no{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flow .fn{padding:10px 14px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);font-weight:700;font-size:14px}
+.flow .fn small{display:block;font-weight:500;color:var(--mu);font-size:12.5px}
+.flow .ar{color:var(--red);font-weight:800}
+table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+.tb th{text-align:left;font-size:12.5px;color:var(--mu);font-weight:700;padding:9px 12px;border-bottom:1px solid var(--ln)}
+.tb td{padding:10px 12px;border-bottom:1px solid var(--ln2);vertical-align:top}
+.tb td:first-child{font-weight:700}
+.seg{display:inline-flex;background:var(--sf);border:1px solid var(--ln);padding:3px;border-radius:999px;gap:2px;flex-wrap:wrap}
+.seg button{padding:8px 15px;font-size:14px;font-weight:700;border-radius:999px;color:var(--mu);min-height:38px;transition:background .3s,color .3s}
+.seg button.on{background:var(--red);color:#fff}
+@media(max-width:600px){table.tb{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--ln2)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mu);font-weight:600;font-size:12.5px}}
+
+/* beranda */
+.hero{padding:40px 0 30px}
+.hero-g{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.hero h1{font-size:clamp(36px,6.2vw,68px);line-height:1.03;letter-spacing:-.045em;font-weight:800;margin:16px 0 14px;text-wrap:balance}
+.hero h1 .hl{position:relative;z-index:0;white-space:nowrap}
+.hero h1 .hl::after{content:"";position:absolute;left:-4px;right:-4px;bottom:.08em;height:.3em;background:var(--rln);z-index:-1;border-radius:6px;transform:scaleX(0);transform-origin:left;animation:hl 1s 1.6s var(--e) forwards}
+@keyframes hl{to{transform:scaleX(1)}}
+.hero .lead{font-size:clamp(15.5px,1.8vw,17.5px);color:var(--mu);max-width:540px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.art{position:relative;height:420px}
+.blob{position:absolute;border-radius:50%}
+.b1{width:320px;height:320px;background:var(--rbg);right:6%;top:30px}
+.b2{width:170px;height:170px;background:var(--gbg);left:4%;bottom:6px}
+.fcard{position:absolute;background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:16px 18px;box-shadow:0 20px 50px rgba(60,10,15,.13);opacity:0;animation:cIn 1s var(--e) forwards,fly 6s ease-in-out infinite}
+.fc1{left:2%;top:6%;width:64%;--r:-3deg;animation-delay:1.3s,2.3s}
+.fc2{right:0;top:48%;width:48%;--r:4deg;animation-delay:1.45s,2.6s}
+.fc3{left:8%;bottom:0;width:44%;--r:-2deg;animation-delay:1.6s,2.9s}
+@keyframes cIn{from{opacity:0;transform:translateY(40px) rotate(var(--r)) scale(.92)}to{opacity:1;transform:rotate(var(--r))}}
+@keyframes fly{0%,100%{transform:rotate(var(--r)) translateY(0)}50%{transform:rotate(var(--r)) translateY(-10px)}}
+.fl{font-size:11px;font-weight:700;color:var(--mu);letter-spacing:.04em}
+.fbig{font-size:38px;font-weight:800;color:var(--red);letter-spacing:-.03em;line-height:1.1;margin-top:2px}
+.fbig.g{color:var(--gold)}
+.fs{font-size:12.5px;color:var(--mu)}
+.mini-sila{display:grid;gap:5px;margin-top:10px}
+.mini-sila i{display:flex;align-items:center;gap:8px;font-style:normal;font-size:12.5px;font-weight:600;height:24px;border-radius:7px;background:var(--rbg);color:var(--red2);padding:0 9px;width:0;overflow:hidden;white-space:nowrap;transition:width 1s var(--e)}
+.stk{position:absolute;right:2%;top:0;width:96px;height:96px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;text-align:center;font-weight:800;font-size:14px;line-height:1.15;box-shadow:0 10px 30px rgba(168,122,18,.35);opacity:0;animation:stkIn .8s 1.9s var(--e) forwards}
+@keyframes stkIn{from{opacity:0;transform:scale(.4) rotate(-30deg)}to{opacity:1;transform:scale(1) rotate(10deg)}}
+@media(max-width:900px){.hero-g{grid-template-columns:1fr}.art{height:360px;max-width:520px;width:100%;margin:0 auto}}
+@media(max-width:560px){.fc1{left:0;width:80%}.fc2{right:0;top:auto;bottom:4%;width:50%}.fc3{left:0;bottom:8%;width:46%}.fbig{font-size:28px}.stk{width:76px;height:76px;font-size:12px}}
+.marq{background:var(--red);color:#fff;overflow:hidden;padding:14px 0;transform:rotate(-1.2deg);margin:10px -10px 0}
+.marq-t{display:flex;gap:30px;width:max-content;animation:mq 42s linear infinite;font-weight:700;font-size:15px;white-space:nowrap}
+.marq-t b{color:#fff;opacity:.72}.marq-t span.h{opacity:.4}
+@keyframes mq{to{transform:translateX(-50%)}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-top:50px}
+.kpi{padding:22px 16px;text-align:center;border-right:1px solid var(--ln)}.kpi:last-child{border-right:none}
+.kpi .v{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.04em;line-height:1.15}
+.kpi .l{font-size:13px;font-weight:700;color:var(--mu)}
+.kpi .s{font-size:12.5px;color:var(--mu)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:none}.kpi:nth-child(-n+2){border-bottom:1px solid var(--ln)}}
+.sec{font-size:14px;font-weight:800;color:var(--mu);margin:46px 0 0;display:flex;align-items:center;gap:12px}
+.sec::after{content:"";flex:1;height:1px;background:var(--ln)}
+.toc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:800px){.toc{grid-template-columns:1fr}}
+.toc a{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:22px;min-height:180px;text-decoration:none;justify-content:flex-end}
+.toc a .bn{position:absolute;right:12px;top:-16px;font-size:110px;font-weight:800;letter-spacing:-.06em;line-height:1;color:var(--ln2);transition:transform .6s var(--e)}
+.toc a:hover .bn{transform:translateY(8px) rotate(-4deg)}
+.toc a h3{position:relative;font-size:20px;font-weight:800}
+.toc a p{position:relative;font-size:14px;color:var(--mu)}
+.toc a .pb{position:relative;height:6px;border-radius:9px;background:var(--ln2);overflow:hidden;margin-top:6px}
+.toc a .pb i{display:block;height:100%;background:var(--red);border-radius:9px;transition:width .8s var(--e)}
+.toc a .go{position:relative;font-size:14px;font-weight:700;color:var(--red2)}
+.hafal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+@media(max-width:860px){.hafal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hf{padding:14px 16px}
+.hf .v{font-size:20px;font-weight:800;color:var(--red2);letter-spacing:-.02em;line-height:1.2}
+.hf .l{font-size:13.5px;color:var(--mu);margin-top:2px}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:800px){.howto{grid-template-columns:1fr}}
+.howto .card{padding:18px;display:flex;gap:14px}
+.howto .n{width:40px;height:40px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;flex-shrink:0}
+.howto h4{font-size:15.5px;font-weight:800}.howto p{font-size:14px;color:var(--mu)}
+
+/* tutor */
+.tutor{display:grid;grid-template-columns:250px minmax(0,1fr);overflow:hidden}
+.t-side{background:var(--sf2);border-right:1px solid var(--ln);padding:18px 12px}
+.ts-h{font-size:12.5px;font-weight:800;color:var(--mu);padding:0 8px 10px}
+.steps{display:grid;gap:3px;position:relative}
+.steps::before{content:"";position:absolute;left:23px;top:16px;bottom:16px;width:2px;background:var(--ln)}
+.sn{position:relative;display:flex;align-items:center;gap:11px;padding:8px;border-radius:12px;text-align:left;font-size:13.5px;font-weight:700;color:var(--mu);transition:background .3s,color .3s;min-height:44px}
+.sn:hover{background:var(--sf);color:var(--ink)}
+.sn .d{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--sf);border:2px solid var(--ln);flex-shrink:0;transition:all .4s var(--e)}
+.sn.done .d{background:var(--ok);border-color:var(--ok);color:#fff}
+.sn.cur{background:var(--sf);color:var(--ink);box-shadow:var(--sh)}
+.sn.cur .d{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.08)}
+.t-main{padding:24px 26px;display:flex;flex-direction:column}
+.tm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tm-k{font-size:12.5px;font-weight:800;color:var(--red2)}
+.tm-title{font-size:clamp(22px,2.8vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.15;text-wrap:balance}
+.tm-prog{height:5px;background:var(--ln2);border-radius:9px;overflow:hidden;margin:14px 0 20px}
+.tm-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:9px;transition:width .6s var(--e)}
+.tm-body{flex:1;min-height:340px}
+.tm-body.sw{animation:sw .5s var(--e) both}
+@keyframes sw{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tm-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--ln)}
+.tm-foot .count{font-size:13px;color:var(--mu);font-weight:600}
+@media(max-width:860px){.tutor{grid-template-columns:minmax(0,1fr)}.t-side{border-right:none;border-bottom:1px solid var(--ln);padding:10px}.ts-h{display:none}.steps{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none;gap:6px}.steps::-webkit-scrollbar{display:none}.steps::before{display:none}.sn{padding:6px 12px 6px 6px}.t-main{padding:18px}.tm-foot .btn{padding:10px 14px}}
+@media(max-width:420px){.tm-foot .count{display:none}}
+
+/* visual: timeline */
+.tl{display:flex;gap:0;overflow-x:auto;padding:6px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.tl-n{flex:0 0 auto;width:118px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;scroll-snap-align:start;padding:4px 4px 8px;border-radius:14px}
+.tl-n::before{content:"";position:absolute;top:39px;left:0;right:0;height:3px;background:var(--ln)}
+.tl-n:first-child::before{left:50%}.tl-n:last-child::before{right:50%}
+.tl-d{font-size:12.5px;font-weight:800;color:var(--mu);height:22px}
+.tl-dot{position:relative;z-index:1;width:22px;height:22px;border-radius:50%;background:var(--sf);border:3px solid var(--rln);transition:all .35s var(--e)}
+.tl-t{font-size:13px;font-weight:700;line-height:1.3}
+.tl-n.on .tl-dot{background:var(--red);border-color:var(--red);transform:scale(1.25);box-shadow:0 0 0 6px var(--rbg)}
+.tl-n.on .tl-d{color:var(--red2)}
+.funnel{display:grid;gap:8px;justify-items:center}
+.funnel .fr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px;border-radius:16px;background:var(--rbg);width:100%}
+.funnel .fr:nth-child(3){width:78%;background:color-mix(in srgb,var(--red) 22%,var(--sf))}
+.funnel .fr:nth-child(5){width:50%;background:var(--red);color:#fff}
+.funnel .fr span{font-size:13.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--sf);color:var(--ink)}
+.funnel .fr:nth-child(5) span{background:#fff;color:var(--red)}
+.funnel .fl2{font-size:12.5px;font-weight:700;color:var(--mu)}
+.change{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.change .old{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;color:var(--mu)}
+.change .arr{font-size:22px;font-weight:800;color:var(--red)}
+@media(max-width:600px){.change{grid-template-columns:1fr}.change .arr{transform:rotate(90deg);justify-self:center}}
+/* orbit */
+.orbit{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto}
+.orbit::before{content:"";position:absolute;inset:14%;border-radius:50%;border:2px dashed var(--rln)}
+.o-c{position:absolute;inset:34%;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;font-weight:800;font-size:clamp(13px,3.4vw,16px);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.o-n{position:absolute;transform:translate(-50%,-50%);width:clamp(84px,27%,118px);min-height:44px;padding:8px 6px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);font-size:12.5px;font-weight:700;line-height:1.25;box-shadow:var(--sh);transition:all .35s var(--e)}
+.o-n.on{background:var(--gold);border-color:var(--gold);color:#fff;transform:translate(-50%,-50%) scale(1.08)}
+/* pyramid */
+.pyr{width:100%;max-width:460px;display:block;margin:0 auto}
+.pyr g{cursor:pointer}
+.pyr polygon{transition:fill .35s,transform .35s}
+.pyr text{pointer-events:none;font-family:var(--f);font-weight:700}
+/* spectrum */
+.spec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative}
+.spec .box{text-align:center}
+.spec .box.mid{border:2px solid var(--red);background:var(--rbg)}
+@media(max-width:600px){.spec{grid-template-columns:1fr}}
+.track{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--gbg),var(--rbg),var(--red));margin:44px 6px 34px}
+.mk{position:absolute;top:50%;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:var(--sf);border:3px solid var(--ink)}
+.mk span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12.5px;font-weight:700}
+.mk.u span{bottom:24px}.mk.d span{top:24px}
+.mk.p{border-color:var(--gold);background:var(--gold)}
+/* sort game */
+.sg{display:grid;gap:8px}
+.sg-r{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--sf2);border:1px solid var(--ln)}
+.sg-r p{font-size:14.5px;font-weight:600;flex:1 1 220px}
+.sg-r .bs{display:flex;gap:6px}
+.sg-r .bs button{min-width:70px;min-height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);font-weight:700;font-size:13.5px}
+.sg-r .bs button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.sg-r .bs button.no{background:var(--bad);border-color:var(--bad);color:#fff}
+/* layers */
+.layers{display:grid;gap:8px}
+.ly{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:14px}
+.ly b{font-size:14.5px}.ly p{font-size:14px}
+.ly:nth-child(1){background:var(--red);color:#fff}
+.ly:nth-child(2){background:color-mix(in srgb,var(--red2) 22%,var(--sf));}
+.ly:nth-child(3){background:var(--rbg)}
+@media(max-width:560px){.ly{grid-template-columns:1fr;gap:2px}}
+.res{margin-top:10px;padding:12px 14px;border-radius:14px;font-size:14.5px;font-weight:600;animation:fl .4s var(--e)}
+.res.ok{background:var(--okbg);color:var(--ok)}.res.no{background:var(--badbg);color:var(--bad)}
+/* reveal cards */
+.rv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.rv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.rv{grid-template-columns:1fr}}
+.rc{min-height:112px;padding:14px;border-radius:16px;text-align:left;background:var(--sf2);border:1px solid var(--ln);display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:background .35s,color .35s}
+.rc .q{font-weight:800;font-size:15px}.rc .a{font-size:14px;color:var(--mu)}
+.rc.on{background:var(--red);border-color:var(--red);color:#fff}.rc.on .a{color:rgba(255,255,255,.82);font-weight:600}
+/* constitution timeline */
+.ct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cs{padding:12px 10px;border-radius:14px;text-align:left;border:2px solid transparent;transition:all .35s var(--e);min-height:92px}
+.cs .y{font-size:12.5px;font-weight:700;opacity:.85}.cs .n{font-size:15px;font-weight:800;line-height:1.2;margin-top:2px}
+.cs.k{background:var(--rbg);color:var(--red2)}.cs.f{background:var(--gbg);color:var(--gold)}
+.cs.on{border-color:currentColor;transform:translateY(-4px);box-shadow:var(--sh2)}
+@media(max-width:600px){.ct{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:center}
+@media(max-width:700px){.calc{grid-template-columns:1fr}}
+.calc .in{display:grid;gap:10px}
+.calc .big{font-size:clamp(40px,8vw,60px);font-weight:800;letter-spacing:-.04em;color:var(--red2);line-height:1}
+.calc input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.calc input[type=number]{width:120px;height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);padding:0 12px;font-size:16px;font-weight:700}
+.bars{display:grid;gap:12px}
+.br .t{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
+.br .t span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.br .tr{height:16px;border-radius:99px;background:var(--ln2);overflow:hidden;margin-top:5px}
+.br .tr i{display:block;height:100%;border-radius:99px;transition:width .6s var(--e)}
+.br .f{font-size:12.5px;color:var(--mu);margin-top:3px}
+/* adendum */
+.adn{display:grid;gap:6px;max-width:440px}
+.adn div{padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600}
+.adn .o{background:var(--sf2);border:1px solid var(--ln)}
+.adn .n{background:var(--gbg);color:var(--gold);border:1px dashed var(--gold);animation:fl .5s var(--e) both}
+/* lembaga */
+.lb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.lb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lbc{padding:14px;border-radius:16px;text-align:left;background:var(--sf2);border:1px solid var(--ln);min-height:88px;transition:all .35s var(--e)}
+.lbc .n{font-size:20px;font-weight:800}.lbc .s{font-size:12.5px;color:var(--mu);line-height:1.3}
+.lbc.on{background:var(--red);border-color:var(--red);color:#fff}.lbc.on .s{color:rgba(255,255,255,.82)}
+.shift{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.shift .p{padding:12px 16px;border-radius:14px;font-weight:800}
+.shift .a{flex:1;min-width:80px;height:4px;background:linear-gradient(90deg,var(--mu),var(--red));border-radius:9px;position:relative}
+.shift .a::after{content:"";position:absolute;right:-2px;top:-6px;border:8px solid transparent;border-left-color:var(--red);border-right:0}
+/* kedaulatan diagram */
+.kd{display:grid;gap:10px;justify-items:center;padding:16px;border-radius:18px;background:var(--sf2);border:1px solid var(--ln)}
+.kd .n{padding:10px 16px;border-radius:12px;font-weight:800;font-size:14px;text-align:center;background:var(--sf);border:1px solid var(--ln)}
+.kd .n.top{background:var(--red);color:#fff;border-color:var(--red)}
+.kd .n.uud{background:var(--gold);color:#fff;border-color:var(--gold)}
+.kd .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.kd .row .n{padding:8px 11px;font-size:13px}
+.kd .dn{width:2px;height:20px;background:var(--mu)}
+.kd .eq{font-size:12.5px;color:var(--mu);font-weight:600;text-align:center}
+.kd.anim .n{animation:fl .45s var(--e) both}
+/* pillars */
+.pil{width:100%;max-width:560px;display:block;margin:0 auto}
+.pil g{cursor:pointer}.pil text{font-family:var(--f);font-weight:800;pointer-events:none}
+.pl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+@media(max-width:560px){.pl-list{grid-template-columns:1fr}}
+.pl-list button{text-align:left;padding:9px 12px;border-radius:12px;font-size:14px;font-weight:600;background:var(--sf2);border:1px solid var(--ln);min-height:44px}
+.pl-list button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.pl-list button.rol{border-color:var(--gold)}
+/* dots */
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;max-width:420px;margin:0 auto}
+.dot{aspect-ratio:1;border-radius:50%;background:var(--red);transition:all .45s var(--e)}
+.dot.m{background:var(--gold)}
+.dots.may .dot.m{opacity:.25;transform:scale(.7)}
+.dots.mus .dot{box-shadow:0 0 0 4px var(--gbg)}
+/* periode bar */
+.per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.per div{padding:12px;border-radius:12px;text-align:center;font-weight:800;font-size:14px}
+.per .a{background:var(--red);color:#fff}.per .x{background:var(--sf2);color:var(--mu);text-decoration:line-through;border:1px dashed var(--ln)}
+/* balance */
+.bal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.bal{grid-template-columns:1fr}}
+/* checklist */
+.ck{display:grid;gap:6px}
+.ck button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:14px;background:var(--sf2);border:1px solid var(--ln);font-size:14.5px;font-weight:600;min-height:48px}
+.ck .bx{width:24px;height:24px;border-radius:7px;border:2px solid var(--ln);display:grid;place-items:center;flex-shrink:0;transition:all .3s;color:#fff;font-size:14px}
+.ck button.on .bx{background:var(--ok);border-color:var(--ok)}
+.share{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* gauge */
+.gauge{position:relative;margin:50px 4px 10px}
+.gb{display:grid;grid-template-columns:4fr 2fr 2fr 2fr;height:22px;border-radius:99px;overflow:hidden}
+.gb i:nth-child(1){background:var(--badbg)}.gb i:nth-child(2){background:var(--gbg)}.gb i:nth-child(3){background:var(--rbg)}.gb i:nth-child(4){background:var(--okbg)}
+.gl{display:grid;grid-template-columns:4fr 2fr 2fr 2fr;font-size:12px;font-weight:700;color:var(--mu);margin-top:6px;text-align:center}
+.gm{position:absolute;top:-40px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.gm span{background:var(--red);color:#fff;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.gm i{width:3px;height:30px;background:var(--red)}
+/* bernalar */
+.bn4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.bn4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bnn{padding:14px;border-radius:16px;background:var(--sf2);border:1px solid var(--ln);transition:all .4s var(--e);opacity:.5}
+.bnn .k{width:30px;height:30px;border-radius:50%;background:var(--ln);display:grid;place-items:center;font-weight:800;font-size:13px;margin-bottom:6px}
+.bnn h5{font-size:14px;font-weight:800;line-height:1.3}.bnn p{font-size:13.5px;margin-top:4px;color:var(--mu)}
+.bnn.on{opacity:1}.bnn.on .k{background:var(--red);color:#fff}
+.bnn.cur{border-color:var(--red);box-shadow:var(--sh2);transform:translateY(-3px)}
+
+/* quiz */
+.qz{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:900px){.qz{grid-template-columns:minmax(0,1fr)}.qside{order:-1}}
+.qcard{padding:24px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qno{font-size:13px;font-weight:800;color:var(--mu)}
+.qq{font-size:clamp(17px,2.2vw,19px);font-weight:700;line-height:1.5;margin:14px 0 18px}
+.qq .se{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--sf2);font-weight:600;font-size:15.5px}
+.qq .se b{color:var(--red2)}
+.opts{display:grid;gap:8px}
+.op{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);font-size:15.5px;font-weight:600;min-height:52px;transition:border-color .25s,background .25s,transform .25s var(--e)}
+.op:hover{border-color:var(--rln);transform:translateX(3px)}
+.op .l{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--ln2);flex-shrink:0;transition:all .3s}
+.op.ok{border-color:var(--ok);background:var(--okbg)}.op.ok .l{background:var(--ok);color:#fff}
+.op.no{border-color:var(--bad);background:var(--badbg)}.op.no .l{background:var(--bad);color:#fff}
+.opts.lock .op{pointer-events:none}.opts.lock .op:not(.ok):not(.no){opacity:.55}
+.why{margin-top:14px;padding:14px 16px;border-radius:16px;font-size:15px;animation:fl .45s var(--e)}
+.why.ok{background:var(--okbg)}.why.no{background:var(--badbg)}
+.why h5{font-size:15px;font-weight:800;margin-bottom:3px}
+.why.ok h5{color:var(--ok)}.why.no h5{color:var(--bad)}
+.why a{display:inline-flex;margin-top:8px;font-weight:700;color:var(--red2);font-size:14.5px;min-height:32px;align-items:center}
+.qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--ln)}
+.qside{display:grid;gap:12px}
+.qs{padding:18px}
+.score{display:flex;align-items:baseline;gap:8px}
+.score .v{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.score .o{color:var(--mu);font-weight:700}
+.sbar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--ln2);margin:12px 0 8px}
+.sbar i{display:block;height:100%;transition:width .6s var(--e)}
+.sl{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mu);font-weight:600}
+.sl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.grid45{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:12px}
+.grid45 button{height:38px;border-radius:10px;font-size:13px;font-weight:800;background:var(--sf2);border:1px solid var(--ln);transition:all .25s}
+.grid45 button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.grid45 button.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.grid45 button.cur{outline:3px solid var(--gold);outline-offset:1px}
+.fin{padding:26px;text-align:center}
+.fin .v{font-size:clamp(48px,9vw,72px);font-weight:800;letter-spacing:-.04em;color:var(--red2);line-height:1}
+.fin p{color:var(--mu);margin:8px auto 16px;max-width:460px}
+.empty{padding:30px;text-align:center;color:var(--mu)}
+
+/* tema */
+.tools{display:flex;gap:6px;position:relative}
+.tpop{position:absolute;right:0;top:50px;z-index:70;background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--sh2);padding:12px;width:230px;display:none;animation:fl .3s var(--e)}
+.tpop.open{display:block}
+.tpop .h{font-size:13px;font-weight:800;color:var(--mu);padding:0 4px 8px}
+.tsw{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:12px;font-weight:700;font-size:14px;min-height:44px;text-align:left}
+.tsw:hover{background:var(--sf2)}
+.tsw.on{background:var(--rbg)}
+.tsw i{width:30px;height:30px;border-radius:9px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+/* footer, toast, modal */
+footer{background:var(--red);color:rgba(255,255,255,.82);margin-top:30px;position:relative;overflow:hidden}
+footer::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.07);right:-120px;top:-180px}
+.f-top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px;padding:50px 0 34px;position:relative}
+@media(max-width:760px){.f-top{grid-template-columns:1fr}}
+.f-brand{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1.15}
+.f-top p{font-size:14px;margin-top:8px;max-width:320px}
+.f-h{font-size:13px;font-weight:800;color:#fff;margin-bottom:10px}
+.f-links a{display:block;color:rgba(255,255,255,.82);text-decoration:none;padding:4px 0;font-size:14.5px;transition:transform .3s var(--e)}
+.f-links a:hover{color:#fff;transform:translateX(4px)}
+.f-act{display:grid;gap:8px}
+.f-act button{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:14px;font-weight:700;min-height:44px}
+.f-big{font-size:clamp(34px,9vw,104px);font-weight:800;letter-spacing:-.06em;line-height:.9;color:rgba(255,255,255,.09);white-space:nowrap;overflow:hidden;user-select:none}
+.f-bot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0 24px;border-top:1px solid rgba(255,255,255,.15);font-size:13px}
+.f-bot button{color:#fff;font-weight:700;font-size:13px}
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:150;display:grid;gap:8px;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
+.toast{background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:fl .4s var(--e)}
+.mbg{position:fixed;inset:0;background:rgba(20,8,10,.45);z-index:120;display:none;place-items:center;padding:20px}
+.mbg.open{display:grid}
+.modal{width:100%;max-width:380px;background:var(--sf);border-radius:22px;padding:24px;box-shadow:var(--sh2);animation:fl .4s var(--e)}
+.modal h3{font-size:19px;font-weight:800}.modal p{color:var(--mu);font-size:14.5px;margin:6px 0 18px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+/* tambahan bsund */
+
+/* matematika */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;font-size:.9em;margin:0 3px}
+.frac i{font-style:normal;padding:0 3px;white-space:nowrap}.frac i:first-child{border-bottom:1.5px solid currentColor}
+.mx{display:inline-grid;grid-template-columns:repeat(var(--c),auto);gap:2px 10px;padding:4px 10px;vertical-align:middle;position:relative;margin:2px 4px;font-variant-numeric:tabular-nums}
+.mx::before,.mx::after{content:"";position:absolute;top:0;bottom:0;width:7px;border:2px solid currentColor}
+.mx::before{left:0;border-right:0;border-radius:6px 0 0 6px}.mx::after{right:0;border-left:0;border-radius:0 6px 6px 0}
+.mx>i{font-style:normal;text-align:center;min-width:1.4em;padding:2px 2px;border-radius:6px;transition:background .3s}
+.mx>i.hi{background:var(--rbg);color:var(--red2);font-weight:800}.mx>i.hn{background:var(--gbg);color:var(--gold);font-weight:800}
+.mx>i.cp{opacity:.5}
+.mxin>i{padding:2px 0}
+.mxin input{width:52px;height:40px;border-radius:9px;border:1px solid var(--ln);background:var(--sf);text-align:center;font-size:16px;font-weight:700}
+.mc{min-width:44px;min-height:38px;border-radius:9px;font-weight:800;font-size:15px;border:1px dashed var(--rln)}
+.mc.on{background:var(--red);color:#fff;border-color:var(--red)}
+.mflow{gap:6px;align-items:center}
+.mshow{display:flex;gap:22px;align-items:center;flex-wrap:wrap;padding:18px;border-radius:18px;background:var(--sf2);border:1px solid var(--ln)}
+.mshow .mx{font-size:22px;font-weight:700}.mshow h3{font-size:19px;font-weight:800}.mshow p{font-size:15px}
+.sar{font-size:19px;font-weight:700;margin:6px 0 12px}
+.work{display:grid;gap:8px;background:var(--sf2);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-top:10px}
+.ln{display:flex;gap:12px;align-items:baseline;font-size:15.5px;animation:lnIn .45s var(--e) both;animation-delay:calc(var(--d)*90ms)}
+.ln .lh{flex-shrink:0;min-width:92px;font-size:12.5px;font-weight:700;color:var(--mu)}
+.ln .lx{overflow-x:auto;font-variant-numeric:tabular-nums}
+.ln.res{margin-top:2px;padding-top:10px;border-top:1px dashed var(--ln)}.ln.res .lx{font-size:17px}
+.ln b{color:var(--red2)}
+@keyframes lnIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@media(max-width:560px){.ln{flex-direction:column;gap:0}.ln .lh{min-width:0}}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.mach .mv{padding:10px 14px;border-radius:12px;background:var(--sf2);border:1px solid var(--ln);font-weight:700;font-variant-numeric:tabular-nums}
+.mach .mv.out{background:var(--red);color:#fff;border-color:var(--red)}
+.mach .mb{padding:10px 14px;border-radius:14px;background:var(--rbg);color:var(--red2);font-weight:800;font-size:14px;border:2px solid var(--rln)}
+.mach .mb small{display:block;font-weight:600;font-size:12.5px}
+.mach .ar{color:var(--red);font-weight:800}
+.rng{display:grid;gap:4px;margin:6px 0;font-size:14px;font-weight:700}
+.rng input{width:100%;accent-color:var(--red);height:32px}
+.nin{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mu)}
+.nin input{width:130px;height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);padding:0 12px;font-size:16px;font-weight:700;color:var(--ink)}
+.nin.wide input{width:100%;max-width:420px}
+.nl{width:100%;max-width:560px;display:block;margin:12px auto 0}
+.gr{width:100%;max-width:280px;display:block;margin:0 auto;background:var(--sf2);border-radius:16px;border:1px solid var(--ln)}
+.hs{width:100%;max-width:560px;display:block;margin:0 auto 10px}
+.tb.stt tr.hk td{background:var(--rbg);font-weight:700}
+.tb.stt td,.tb.stt th{text-align:right}.tb.stt td:first-child,.tb.stt th:first-child{text-align:left}
+.cr{display:grid;gap:8px}.cr div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.cr input{width:64px;height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);text-align:center;font-size:16px;font-weight:700}
+.wbar{display:flex;height:40px;border-radius:12px;overflow:hidden;margin:12px 0 4px;font-size:12.5px;font-weight:700}
+.wbar i{display:flex;align-items:center;justify-content:center;font-style:normal;white-space:nowrap;overflow:hidden;transition:width .5s var(--e)}
+.wbar i:first-child{background:var(--red);color:#fff}.wbar i:last-child{background:var(--gbg);color:var(--gold)}
+.qtab{display:block;margin:0 0 12px}.qtab table{border-collapse:collapse;font-size:14.5px;font-weight:600}
+.qtab th,.qtab td{border:1px solid var(--ln);padding:5px 12px;text-align:center}.qtab th{background:var(--sf2)}
+.qq .mx,.op .mx{font-weight:700}
+.op .frac{font-size:.95em}
+.mbars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:10px}
+.mbars i{flex:1;background:var(--rln);border-radius:6px 6px 3px 3px;height:0;transition:height 1.1s var(--e)}
+.mbars i:nth-child(4){background:var(--red)}
+.hf .v{font-size:17px}
+.sw2{animation:sw .5s var(--e) both}
+</style>
+<style>
+.pl2{width:100%;max-width:320px;display:block;margin:0 auto;background:var(--sf2);border:1px solid var(--ln);border-radius:16px}
+.mini{width:100%;height:110px;margin-top:6px}
+.cyc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cyc div{padding:12px 6px;border-radius:14px;text-align:center;background:var(--sf2);border:1px solid var(--ln);transition:all .35s var(--e)}
+.cyc small{display:block;font-size:12px;color:var(--mu);font-weight:700}.cyc b{font-size:22px}
+.cyc div.on{background:var(--red);border-color:var(--red);color:#fff;transform:translateY(-3px)}.cyc div.on small{color:rgba(255,255,255,.8)}
+.arrrow{display:flex;gap:14px;flex-wrap:wrap}
+.arrin{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.nin.sm input{width:78px}
+.nin select{height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);padding:0 10px;font-size:15px;font-weight:700;color:var(--ink);max-width:100%}
+table.hor{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;margin:6px 0}
+.hor td{padding:8px 12px;text-align:center;min-width:48px}
+.hor td.hk{border-right:2px solid var(--ink);color:var(--red2)}
+.hor td.mu{color:var(--mu);font-weight:600}
+.hor tr.sum td{border-top:2px solid var(--ink)}
+.hor td.rem{background:var(--rbg);color:var(--red2);border-radius:8px}
+.mtab{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mtab .box{text-align:center}.mtab .mx{font-size:15px;margin-top:4px}
+@media(max-width:430px){nav.menu a{font-size:12px;padding:8px 3px}}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><div><div class="t">Belajar MTKL XI</div><div class="s">Menyiapkan materi PSAS…</div><div class="bar"><i></i></div></div></div>
+<div class="progress" id="progress"></div>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#beranda">
+      <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 21 3M14 3h7v7"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span>
+      <span class="tx">MTKL XI</span>
+    </a>
+    <nav class="menu" id="menu">
+      <span class="pill" id="pill"></span>
+      <a href="#beranda" data-p="beranda">Beranda</a>
+      <a href="#kompleks" data-p="kompleks">Kompleks</a>
+      <a href="#vektor" data-p="vektor">Vektor</a>
+      <a href="#polinom" data-p="polinom">Polinom</a>
+      <a href="#transgeo" data-p="transgeo">Transgeo</a>
+      <a href="#latihan" data-p="latihan">Latihan</a>
+    </nav>
+    <div class="tools"><button class="ibtn" id="btnTheme" data-a="tpop" aria-label="Ganti warna tema" title="Ganti warna tema" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.2" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button><div class="tpop" id="tpop" role="menu"><div class="h">Warna tema</div><div id="tlist"></div></div><button class="ibtn on" id="btnSfx" aria-label="Efek suara" title="Efek suara"><svg id="icoS" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button></div>
+  </div>
+</header>
+
+<main>
+<section class="page" data-p="beranda">
+  <div class="hero"><div class="wrap hero-g">
+    <div>
+      <span class="tag st">Persiapan PSAS · Matematika Tingkat Lanjut XI</span>
+      <h1 class="st" style="--i:1">MTKL yang <span class="hl">bisa dicoba</span>.</h1>
+      <p class="lead st" style="--i:2">Bilangan kompleks, vektor, polinomial, dan transformasi geometri. Semua rumus punya kalkulator dan visual yang bisa diutak-atik. Transformasi dijelaskan pakai cara matriks, lalu ditutup dua paket latihan (Level Biasa dan Level Lanjut) dengan pembahasan.</p>
+      <div class="cta st" style="--i:3">
+        <a href="#kompleks" class="btn primary big">Mulai dari Kompleks →</a>
+        <a href="#latihan" class="btn big">Langsung latihan soal</a>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="fcard fc1"><div class="fl">AKAR z³ = 8</div><svg class="mini" viewBox="0 0 120 120" id="miniRoots"></svg></div>
+      <div class="fcard fc2"><div class="fl">MATERI SELESAI</div><div class="fbig" id="heroDone">0</div><div class="fs">dari 24 bagian</div></div>
+      <div class="fcard fc3"><div class="fl">SKOR LATIHAN</div><div class="fbig g" id="heroScore">–</div><div class="fs" id="heroScoreS">belum mulai</div></div>
+      <div class="stk">64<br>soal</div>
+    </div>
+  </div></div>
+  <div class="marq" aria-hidden="true"><div class="marq-t" id="marq"></div></div>
+  <div class="wrap">
+    <div class="kpis st" style="--i:4">
+      <div class="kpi"><div class="v">4</div><div class="l">Bab</div><div class="s">Kompleks · Vektor · Polinom · Transgeo</div></div>
+      <div class="kpi"><div class="v">24</div><div class="l">Bagian</div><div class="s">6 per bab</div></div>
+      <div class="kpi"><div class="v">64</div><div class="l">Soal latihan</div><div class="s">Biasa 30 + Lanjut 34</div></div>
+      <div class="kpi"><div class="v" id="kpiPct">0%</div><div class="l">Progres</div><div class="s">tersimpan di browser ini</div></div>
+    </div>
+    <div class="sec">Isi</div>
+    <div class="toc" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
+      <a href="#kompleks" class="card lift"><span class="bn">1</span><h3>Bilangan Kompleks</h3><p>Pangkat i, operasi, konjugat, modulus, polar, De Moivre, akar ke-n.</p><div class="pb"><i id="pb-kompleks" style="width:0"></i></div><span class="go">Buka →</span></a>
+      <a href="#vektor" class="card lift"><span class="bn">2</span><h3>Vektor</h3><p>Panjang, operasi, dot product, sudut, proyeksi, cross product, luas.</p><div class="pb"><i id="pb-vektor" style="width:0"></i></div><span class="go">Buka →</span></a>
+      <a href="#polinom" class="card lift"><span class="bn">3</span><h3>Polinomial</h3><p>Horner, Horner Kino, teorema sisa &amp; faktor, akar dan Vieta.</p><div class="pb"><i id="pb-polinom" style="width:0"></i></div><span class="go">Buka →</span></a>
+      <a href="#transgeo" class="card lift"><span class="bn">4</span><h3>Transformasi Geometri</h3><p>Translasi, refleksi, rotasi, dilatasi, komposisi. Semua cara matriks.</p><div class="pb"><i id="pb-transgeo" style="width:0"></i></div><span class="go">Buka →</span></a>
+      <a href="#latihan" class="card lift"><span class="bn">5</span><h3>Latihan 64 Soal</h3><p>Paket Level Biasa (30) dan Level Lanjut (34).</p><div class="pb"><i id="pb-latihan" style="width:0"></i></div><span class="go">Mulai →</span></a>
+    </div>
+    <div class="sec">Rumus wajib hafal</div>
+    <div class="hafal" id="hafal"></div>
+  </div>
+</section>
+
+<section class="page" data-p="kompleks"><div class="wrap">
+  <div class="phead"><div class="pnum st"><b>Bab 1</b> · 6 bagian</div><h1 class="st" style="--i:1">Bilangan Kompleks</h1><p class="st" style="--i:2">Semua angka di bab ini bisa kamu ganti. Bidang kompleksnya ikut bergerak.</p></div>
+  <div class="st" style="--i:3" id="t-kompleks"></div>
+</div></section>
+<section class="page" data-p="vektor"><div class="wrap">
+  <div class="phead"><div class="pnum st"><b>Bab 2</b> · 6 bagian</div><h1 class="st" style="--i:1">Vektor</h1><p class="st" style="--i:2">Dari panjang vektor sampai luas segitiga di ruang tiga dimensi.</p></div>
+  <div class="st" style="--i:3" id="t-vektor"></div>
+</div></section>
+<section class="page" data-p="polinom"><div class="wrap">
+  <div class="phead"><div class="pnum st"><b>Bab 3</b> · 6 bagian</div><h1 class="st" style="--i:1">Polinomial</h1><p class="st" style="--i:2">Masukkan koefisienmu sendiri, bagan Horner-nya dihitung otomatis.</p></div>
+  <div class="st" style="--i:3" id="t-polinom"></div>
+</div></section>
+<section class="page" data-p="transgeo"><div class="wrap">
+  <div class="phead"><div class="pnum st"><b>Bab 4</b> · 6 bagian</div><h1 class="st" style="--i:1">Transformasi Geometri</h1><p class="st" style="--i:2">Semua transformasi ditulis sebagai matriks: tulis matriksnya, nyatakan x dan y dalam x′ dan y′, lalu substitusi.</p></div>
+  <div class="st" style="--i:3" id="t-transgeo"></div>
+</div></section>
+
+<section class="page" data-p="latihan"><div class="wrap">
+  <div class="phead"><div class="pnum st"><b>Latihan</b> · 2 paket</div><h1 class="st" style="--i:1">Latihan Soal PSAS</h1><p class="st" style="--i:2">Dua paket sesuai PDF-mu: Level Biasa dan Level Lanjut, nomornya sama dengan PDF. Siapkan kertas coretan.</p></div>
+  <div class="st" style="--i:3;margin-bottom:10px"><div class="seg" id="qSet"><button data-s="b" class="on">Level Biasa · 30 soal</button><button data-s="l">Level Lanjut · 34 soal</button></div></div>
+  <div class="st" style="--i:3;margin-bottom:14px"><div class="seg" id="qFilter"><button data-f="all" class="on">Semua</button><button data-f="kompleks">Kompleks</button><button data-f="vektor">Vektor</button><button data-f="polinom">Polinom</button><button data-f="transgeo">Transgeo</button><button data-f="no">Yang salah</button></div></div>
+  <div class="qz st" style="--i:4">
+    <div id="qMain"></div>
+    <aside class="qside"><div class="card qs">
+      <div class="hint" style="font-weight:700">Skor kamu</div>
+      <div class="score"><span class="v" id="sc">0</span><span class="o" id="scO">/ 30 benar</span></div>
+      <div class="sbar"><i id="sbOk" style="background:var(--ok);width:0"></i><i id="sbNo" style="background:var(--bad);width:0"></i></div>
+      <div class="sl"><span><i style="background:var(--ok)"></i><b id="nOk">0</b> benar</span><span><i style="background:var(--bad)"></i><b id="nNo">0</b> salah</span><span><i style="background:var(--ln)"></i><b id="nBl">30</b> belum</span></div>
+      <div class="grid45" id="grid"></div>
+      <button class="btn" style="width:100%;margin-top:14px" data-a="qreset">Ulangi dari awal</button>
+    </div></aside>
+  </div>
+</div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div><div class="f-brand">Belajar MTKL XI.</div><p>Ringkasan materi PSAS Matematika Tingkat Lanjut dengan kalkulator interaktif dan 64 soal latihan.</p></div>
+      <div><div class="f-h">Halaman</div><div class="f-links"><a href="#beranda">Beranda</a><a href="#kompleks">Bilangan kompleks</a><a href="#vektor">Vektor</a><a href="#polinom">Polinomial</a><a href="#transgeo">Transformasi geometri</a><a href="#latihan">Latihan soal</a></div></div>
+      <div><div class="f-h">Lainnya</div><div class="f-act"><button data-a="tcycle"><span id="fTheme">Ganti tema</span></button><button data-a="sfx"><span id="fSfx">Matikan suara</span></button><button data-a="wipe">Hapus semua progres</button></div></div>
+    </div>
+    <div class="f-big" aria-hidden="true">Matematika</div>
+    <div class="f-bot"><span>Matematika Tingkat Lanjut Kelas XI · Persiapan PSAS</span><button data-a="totop">Kembali ke atas ↑</button></div>
+  </div>
+</footer>
+
+<div class="mbg" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="modal"><h3 id="mT">Hapus progres?</h3><p id="mP"></p><div class="row"><button class="btn" data-a="mno">Batal</button><button class="btn primary" data-a="myes">Hapus</button></div></div></div>
+<div id="toasts"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='mtkl11-v1',TKEY='mtkl11-theme';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+const S={page:null,step:Object.assign({kompleks:0,vektor:0,polinom:0,transgeo:0},saved.step||{}),done:new Set(saved.done||[]),ans:saved.ans||{},sfx:saved.sfx!==false,qf:'all',qs:'b',qi:0,fin:false,g:{},stp:{},
+ sel:{n:2027,z1:[3,2],z2:[1,-1],op:'*',pz:[-1,1],r1:2,t1:30,r2:3,t2:60,pw:3,rn:3,rr:8,rt:0,
+  A:[1,2,-1],B:[4,0,3],va:[3,1],vb:[1,2],k:2,da:[3,1,5],db:[1,-2,2],ca:[1,2,3],cb:[2,0,-1],ma:7,mb:5,mab:73,ra:3,rb:4,rtv:60,P3:[2,2,0],Q3:[-1,0,2],R3:[0,4,3],
+  hc:'1, -6, 11, -6',ha:4,kc:'1, 2, -5, 1',kb:1,kk:-2,tc:'2, 3, 1',ta:2,tb:1,vc:'1, -1, -30, 72',
+  TM:[[1,1],[0,2]],tt:[3,-2],rf:'y',rh:2,rd:90,rp:[0,0],dk:2,dp:[0,0],c1:'ry=x',c2:'r270'}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({step:S.step,done:[...S.done],ans:S.ans,sfx:S.sfx}))}catch(e){}}
+
+const SFX={ctx:null,
+  tone(f1,f2,d,type='sine',v=.05,dl=0){if(!S.sfx)return;try{if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.ctx=new A()}const c=this.ctx;if(c.state==='suspended')c.resume();const t=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}},
+  click(){this.tone(620,880,.07)},pop(){this.tone(420,760,.12,'triangle')},step(){this.tone(520,700,.08);this.tone(780,1040,.1,'sine',.035,.06)},
+  ok(){this.tone(660,null,.12);this.tone(990,null,.2,'sine',.05,.09)},no(){this.tone(300,190,.22,'triangle',.06)},
+  win(){[523,659,784,1047].forEach((f,i)=>this.tone(f,null,.18,'sine',.05,i*.09))}};
+
+/* ===== helper ===== */
+function fmt(x){if(!Number.isFinite(x))return '–';const r=Math.round(x*100)/100;return (Object.is(r,-0)?0:r).toLocaleString('id-ID',{maximumFractionDigits:2})}
+const sg=n=>n<0?'−'+fmt(-n):fmt(n);
+const par=n=>n<0?'('+sg(n)+')':sg(n);
+const fr=(a,b)=>`<span class="frac"><i>${a}</i><i>${b}</i></span>`;
+const mx=r=>`<span class="mx" style="--c:${r[0].length}">${r.map(row=>row.map(c=>`<i>${typeof c==='number'?sg(c):c}</i>`).join('')).join('')}</span>`;
+const cv=(...a)=>mx(a.map(x=>[x]));
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function fq(n,d){if(d===0)return '–';if(!Number.isInteger(n)||!Number.isInteger(d))return sg(n/d);if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;return d===1?sg(n):(n<0?'−':'')+fr(Math.abs(n),d)}
+function rad(v){if(v<0)return '–';if(Number.isInteger(v)){const s=Math.round(Math.sqrt(v));if(s*s===v)return String(s);let k=1,m=v;for(let i=Math.floor(Math.sqrt(v));i>1;i--){if(v%(i*i)===0){k=i;m=v/(i*i);break}}return (k>1?k:'')+'√'+m}return fmt(Math.sqrt(v))}
+function cf(a,b){const r=Math.round(a*100)/100,i=Math.round(b*100)/100;if(i===0)return sg(r);const im=(Math.abs(i)===1?'':fmt(Math.abs(i)))+'i';if(r===0)return (i<0?'−':'')+im;return `${sg(r)} ${i<0?'−':'+'} ${im}`}
+const deg=t=>{let d=t*180/Math.PI;d=((d%360)+360)%360;return fmt(d)+'°'};
+const lines=a=>`<div class="work">${a.map((l,i)=>`<div class="ln ${l.r?'res':''}" style="--d:${i}"><span class="lh">${l.h||''}</span><span class="lx">${l.x}</span></div>`).join('')}</div>`;
+const tip=t=>`<div class="tip"><span class="m">Ingat</span><span>${t}</span></div>`;
+const h4=t=>`<h4 class="h4">${t}</h4>`;
+const p=t=>`<p class="lead2">${t}</p>`;
+const segB=(a,cur,items)=>`<div class="seg" style="margin-bottom:12px">${items.map(x=>`<button data-a="${a}" data-v="${x[0]}" class="${String(cur)===String(x[0])?'on':''}">${x[1]}</button>`).join('')}</div>`;
+const numIn=(id,v,lbl,attrs='')=>`<label class="nin"><span>${lbl}</span><input type="number" inputmode="decimal" data-in="${id}" value="${v}" ${attrs}></label>`;
+const txtIn=(id,v,lbl)=>`<label class="nin wide"><span>${lbl}</span><input type="text" inputmode="decimal" data-in="${id}" value="${v}"></label>`;
+const arrIn=(key,arr,labels)=>`<div class="arrin">${arr.map((v,i)=>`<label class="nin sm"><span>${labels[i]}</span><input type="number" inputmode="decimal" data-v="${key}" data-i="${i}" value="${v}"></label>`).join('')}</div>`;
+const matIn=(key,m)=>`<span class="mx mxin" style="--c:${m[0].length}">${m.map((r,i)=>r.map((c,j)=>`<i><input type="number" inputmode="numeric" data-m="${key}" data-r="${i}" data-c="${j}" value="${c}" aria-label="${key} baris ${i+1} kolom ${j+1}"></i>`).join('')).join('')}</span>`;
+function game(g,items,opts){return `<div class="sg">${items.map((c,i)=>{const a=S.g[g+i];return `<div class="sg-r" style="display:block"><p style="margin-bottom:8px">${c[0]}</p><div class="chips">${opts.map((o,j)=>`<button class="chip ${a===undefined?'':(j===c[1]?'ok':(a===j?'no':''))}" data-a="g" data-g="${g}" data-i="${i}" data-n="${j}" data-ok="${c[1]}" style="min-height:40px">${o}</button>`).join('')}</div></div>`}).join('')}</div>`}
+function steps(k,title,L){const n=S.stp[k]||1;return `<div class="box" style="margin-bottom:8px"><p><b>Soal:</b> ${title}</p></div>${lines(L.slice(0,n).map((l,i)=>({h:l[0],x:l[1],r:i===L.length-1})))}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-a="stp" data-k="${k}" ${n>=L.length?'disabled':''}>Langkah berikutnya</button><button class="btn" data-a="stpr" data-k="${k}">Ulang</button></div>`}
+const parseP=t=>t.split(/[,;\s]+/).map(x=>parseFloat(x.replace('−','-'))).filter(Number.isFinite);
+function polyStr(c,v='x'){const n=c.length-1;let s='';c.forEach((a,i)=>{if(a===0)return;const e=n-i,ab=Math.abs(a);const co=(ab===1&&e>0)?'':fmt(ab);const t=co+(e>0?v:'')+(e>1?sup(e):'');s+=(s?(a<0?' − ':' + '):(a<0?'−':''))+t});return s||'0'}
+function sup(n){return String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')}
+const peval=(c,x)=>c.reduce((s,a)=>s*x+a,0);
+
+/* ===== plot helper ===== */
+function plane(W,rng,inner){const c=W/2,u=(W/2-14)/rng;let g='';for(let i=-rng;i<=rng;i++){g+=`<line x1="${c+i*u}" y1="8" x2="${c+i*u}" y2="${W-8}" style="stroke:var(--ln2)"/><line x1="8" y1="${c+i*u}" x2="${W-8}" y2="${c+i*u}" style="stroke:var(--ln2)"/>`}
+ g+=`<line x1="4" y1="${c}" x2="${W-4}" y2="${c}" style="stroke:var(--mu)"/><line x1="${c}" y1="4" x2="${c}" y2="${W-4}" style="stroke:var(--mu)"/>`;
+ return `<svg class="pl2" viewBox="0 0 ${W} ${W}" role="img">${g}${inner((x,y)=>[c+x*u,c-y*u],u)}</svg>`}
+const dot2=(P,x,y,col,lb,r=5)=>{const [a,b]=P(x,y);return `<circle cx="${a}" cy="${b}" r="${r}" style="fill:${col}"/>${lb?`<text x="${a+7}" y="${b-7}" font-size="13" style="fill:${col};font-weight:700">${lb}</text>`:''}`};
+const seg2=(P,x1,y1,x2,y2,col,w=2.5,dash='')=>{const [a,b]=P(x1,y1),[c,d]=P(x2,y2);return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" style="stroke:${col};stroke-width:${w}${dash?';stroke-dasharray:'+dash:''}"/>`};
+const arrow2=(P,x,y,col,lb)=>{const [a,b]=P(0,0),[c,d]=P(x,y);const ang=Math.atan2(d-b,c-a),h=9;return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" style="stroke:${col};stroke-width:3"/><polygon points="${c},${d} ${c-h*Math.cos(ang-.4)},${d-h*Math.sin(ang-.4)} ${c-h*Math.cos(ang+.4)},${d-h*Math.sin(ang+.4)}" style="fill:${col}"/>${lb?`<text x="${c+6}" y="${d-6}" font-size="13" style="fill:${col};font-weight:800">${lb}</text>`:''}`};
+const TRI=[[1,1],[4,1],[2,3]];
+function triPlot(fn,extra=()=>''){const img=TRI.map(([x,y])=>fn(x,y));return plane(320,8,(P)=>{const poly=(pts,col,op)=>`<polygon points="${pts.map(([x,y])=>P(x,y).join(',')).join(' ')}" style="fill:${col};fill-opacity:${op};stroke:${col};stroke-width:2"/>`;
+ return extra(P)+poly(TRI,'var(--mu)',.12)+poly(img,'var(--red)',.22)+TRI.map((q,i)=>dot2(P,q[0],q[1],'var(--mu)','ABC'[i],3.5)).join('')+img.map((q,i)=>dot2(P,q[0],q[1],'var(--red)','ABC'[i]+'′',4)).join('')})}
+function triTable(fn){return `<div class="scroll"><table class="tb"><thead><tr><th>Titik</th><th>Asal</th><th>Bayangan</th></tr></thead><tbody>${TRI.map(([x,y],i)=>{const [a,b]=fn(x,y);return `<tr><td>${'ABC'[i]}</td><td>(${sg(x)}, ${sg(y)})</td><td><b>(${sg(a)}, ${sg(b)})</b></td></tr>`}).join('')}</tbody></table></div>`}
+
+/* ===== BAB 1: KOMPLEKS ===== */
+const IC=['1','i','−1','−i'];
+function argand(pts,circle){return plane(300,6,(P,u)=>(circle?`<circle cx="${P(circle[0],circle[1])[0]}" cy="${P(circle[0],circle[1])[1]}" r="${circle[2]*u}" style="fill:var(--rbg);fill-opacity:.5;stroke:var(--red);stroke-dasharray:5 4"/>`:'')+pts.map(q=>q.arrow?arrow2(P,q.x,q.y,q.c,q.l):dot2(P,q.x,q.y,q.c,q.l)).join('')+`<text x="292" y="146" text-anchor="end" font-size="12" style="fill:var(--mu)">Re</text><text x="156" y="16" font-size="12" style="fill:var(--mu)">Im</text>`)}
+const KOMPLEKS=[
+{t:'Bentuk umum & pangkat i',s:'z = a + bi, i² = −1',v:()=>{const n=Math.round(S.sel.n),r=((n%4)+4)%4;return `
+ <div class="box red" style="margin-bottom:12px"><h5>z = a + bi</h5><p>a = Re(z) (bagian real), b = Im(z) (bagian imajiner). <b>Im(z) adalah koefisien i</b>, jadi Im(−7 − 4i) = −4, bukan −4i. Jika z = 8, maka Im(z) = 0.</p></div>
+ ${h4('Pangkat i berulang tiap 4')}
+ <div class="cyc">${IC.map((v,i)=>`<div class="${i===r?'on':''}"><small>sisa ${i}</small><b>${v}</b></div>`).join('')}</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${numIn('n',n,'Pangkat n')}</div>
+ ${lines([{h:'Bagi 4',x:`${n} : 4 = ${Math.floor(n/4)} sisa <b>${r}</b>`},{h:'Hasil',x:`i<sup>${n}</sup> = i<sup>${r}</sup> = <b>${IC[r]}</b>`,r:1}])}
+ ${tip('Cukup lihat <b>sisa bagi 4</b>. i²⁷ → sisa 3 → −i. i⁴² → sisa 2 → −1.')}`}},
+{t:'Operasi & konjugat',s:'Bagi = kali konjugat',v:()=>{const [a,b]=S.sel.z1,[c,d]=S.sel.z2,o=S.sel.op;let L;
+ if(o==='+')L=[{h:'Gabung',x:`(${sg(a)} + ${sg(c)}) + (${sg(b)} + ${sg(d)})i`},{h:'Hasil',x:`<b>${cf(a+c,b+d)}</b>`,r:1}];
+ else if(o==='-')L=[{h:'Gabung',x:`(${sg(a)} − ${par(c)}) + (${sg(b)} − ${par(d)})i`},{h:'Hasil',x:`<b>${cf(a-c,b-d)}</b>`,r:1}];
+ else if(o==='*')L=[{h:'Distributif',x:`(${cf(a,b)})(${cf(c,d)}) = ${sg(a*c)} + ${sg(a*d)}i + ${sg(b*c)}i + ${sg(b*d)}i²`},{h:'i² = −1',x:`(${sg(a*c)} − ${par(b*d)}) + (${sg(a*d)} + ${par(b*c)})i`},{h:'Hasil',x:`<b>${cf(a*c-b*d,a*d+b*c)}</b>`,r:1}];
+ else{const den=c*c+d*d;L=den?[{h:'Konjugat',x:`kalikan atas-bawah dengan ${cf(c,-d)}`},{h:'Pembilang',x:`(${cf(a,b)})(${cf(c,-d)}) = ${cf(a*c+b*d,b*c-a*d)}`},{h:'Penyebut',x:`${par(c)}² + ${par(d)}² = ${sg(den)}`},{h:'Hasil',x:`<b>${fq(a*c+b*d,den)} ${b*c-a*d<0?'−':'+'} ${fq(Math.abs(b*c-a*d),den)} i</b>`,r:1}]:[{h:'Error',x:'z₂ tidak boleh 0',r:1}]}
+ return `
+ ${p('Ubah z₁ = a + bi dan z₂ = c + di, lalu pilih operasinya.')}
+ <div class="arrrow">${arrIn('z1',S.sel.z1,['a (Re z₁)','b (Im z₁)'])}${arrIn('z2',S.sel.z2,['c (Re z₂)','d (Im z₂)'])}</div>
+ ${segB('op',o,[['+','z₁ + z₂'],['-','z₁ − z₂'],['*','z₁ × z₂'],['/','z₁ ÷ z₂']])}
+ ${lines(L)}
+ ${h4('Konjugat')}
+ <div class="g2"><div class="box"><h5>z̄ = a − bi</h5><p>Balik tanda bagian imajiner. Konjugat dari ${cf(a,b)} adalah <b>${cf(a,-b)}</b>.</p></div><div class="box"><h5>z · z̄ = a² + b²</h5><p>(${cf(a,b)})(${cf(a,-b)}) = <b>${sg(a*a+b*b)}</b> (selalu real).</p></div></div>
+ ${h4('Sifat-sifat bilangan kompleks')}
+ <div class="g2">${[['Kesamaan','a + bi = c + di ⇔ a = c dan b = d'],['Konjugat','(z₁ ± z₂)‾ = z̄₁ ± z̄₂ · (z₁z₂)‾ = z̄₁ · z̄₂ · (z̄)‾ = z'],['Jumlah & selisih dengan konjugat','z + z̄ = 2a (real) · z − z̄ = 2bi'],['Modulus','|z₁z₂| = |z₁||z₂| · |z₁/z₂| = |z₁|/|z₂| · |z̄| = |z|']].map(x=>`<div class="box"><h5>${x[0]}</h5><p>${x[1]}</p></div>`).join('')}</div>
+ ${h4('Persamaan bilangan kompleks')}
+ ${steps('kp','(2 + i)z + (1 + i)z̄ = 21 + 10i. Tentukan z.',[['Misalkan','z = a + bi, z̄ = a − bi'],['Kalikan','(2 + i)(a + bi) = (2a − b) + (a + 2b)i; (1 + i)(a − bi) = (a + b) + (a − b)i'],['Jumlahkan','3a + (2a + b)i = 21 + 10i'],['Samakan','real: 3a = 21 → a = 7; imajiner: 2a + b = 10 → b = −4'],['Hasil','<b>z = 7 − 4i</b>']])}
+ ${tip('Pembagian: <b>kalikan pembilang dan penyebut dengan konjugat penyebut</b>. Persamaan kompleks: misalkan z = a + bi, lalu <b>samakan bagian real dan imajiner</b>.')}`}},
+{t:'Modulus, invers & bidang',s:'|z| = jarak ke O',v:()=>{const [a,b]=S.sel.z1,m2=a*a+b*b;return `
+ ${p('Bilangan kompleks z = a + bi digambar sebagai titik (a, b): sumbu mendatar Re, sumbu tegak Im. Ubah z₁:')}
+ ${arrIn('z1',S.sel.z1,['a','b'])}
+ <div class="g2" style="align-items:center;margin-top:10px">${argand([{x:a,y:b,c:'var(--red)',l:'z',arrow:1},{x:a,y:-b,c:'var(--gold)',l:'z̄'}])}<div>${lines([{h:'Modulus',x:`|z| = √(${par(a)}² + ${par(b)}²) = √${sg(m2)} = <b>${rad(m2)}</b>`},{h:'Konjugat',x:`z̄ = ${cf(a,-b)} (cermin terhadap sumbu Re)`},{h:'Invers',x:m2?`z⁻¹ = ${fr('z̄','|z|²')} = ${fr(cf(a,-b),sg(m2))}`:'z = 0 tidak punya invers',r:1}])}</div></div>
+ ${h4('Lingkaran di bidang kompleks')}
+ <div class="g2"><div class="box"><h5>|z − (a + bi)| = r</h5><p>Lingkaran pusat (a, b), jari-jari r: (x − a)² + (y − b)² = r².</p></div><div class="box"><h5>Contoh</h5><p>|z + 2i| ≤ 1 → |z − (0 − 2i)| ≤ 1 → daerah di dalam lingkaran pusat (0, −2), r = 1.</p></div></div>
+ ${tip('<b>Invers ≠ konjugat.</b> Invers = konjugat dibagi |z|². Hati-hati tanda: |z − 3 + 2i| berarti pusat (3, −2).')}`}},
+{t:'Bentuk polar & eksponensial',s:'r cis θ = r e^(iθ)',v:()=>{const [a,b]=S.sel.pz,m2=a*a+b*b,t=Math.atan2(b,a),q=a>=0&&b>=0?'I':a<0&&b>=0?'II':a<0?'III':'IV';return `
+ <div class="box red" style="margin-bottom:12px"><h5>z = r(cos θ + i sin θ) = r cis θ = r e<sup>iθ</sup></h5><p>r = |z| = √(a² + b²), tan θ = b/a. <b>Cek kuadran</b> dari tanda a dan b.</p></div>
+ ${arrIn('pz',S.sel.pz,['a','b'])}
+ <div class="g2" style="align-items:center;margin-top:10px">${argand([{x:a,y:b,c:'var(--red)',l:'z',arrow:1}])}<div>${lines([{h:'Modulus',x:`r = √(${par(a)}² + ${par(b)}²) = <b>${rad(m2)}</b>`},{h:'Kuadran',x:`a ${a<0?'negatif':'positif'}, b ${b<0?'negatif':'positif'} → kuadran <b>${q}</b>`},{h:'Argumen',x:`θ = <b>${deg(t)}</b>`},{h:'Polar',x:`z = ${rad(m2)} cis ${deg(t)}`,r:1}])}</div></div>
+ ${h4('Sudut istimewa')}
+ <div class="scroll"><table class="tb"><thead><tr><th>θ</th><th>Radian</th><th>cos</th><th>sin</th></tr></thead><tbody>${[['0°','0','1','0'],['30°','π/6','½√3','½'],['45°','π/4','½√2','½√2'],['60°','π/3','½','½√3'],['90°','π/2','0','1'],['120°','2π/3','−½','½√3'],['135°','3π/4','−½√2','½√2'],['150°','5π/6','−½√3','½'],['180°','π','−1','0'],['270°','3π/2','0','−1']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ ${tip('Kuadran: I (+,+), II (−,+), III (−,−), IV (+,−). −1 + √3 i → kuadran II → 120°, bukan 60°.')}`}},
+{t:'Kali, bagi & De Moivre',s:'Modulus dikali, sudut dijumlah',v:()=>{const {r1,t1,r2,t2,pw}=S.sel,rad_=x=>x*Math.PI/180;const z=(r,t)=>[r*Math.cos(rad_(t)),r*Math.sin(rad_(t))];const z1=z(r1,t1),z2=z(r2,t2),pr=z(r1*r2,t1+t2),pn=z(Math.pow(r1,pw),t1*pw);return `
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${numIn('r1',r1,'r₁')}${numIn('t1',t1,'θ₁ (°)')}${numIn('r2',r2,'r₂')}${numIn('t2',t2,'θ₂ (°)')}</div>
+ <div class="g2" style="align-items:center;margin-top:10px">${argand([{x:z1[0],y:z1[1],c:'var(--mu)',l:'z₁',arrow:1},{x:z2[0],y:z2[1],c:'var(--gold)',l:'z₂',arrow:1},{x:pr[0],y:pr[1],c:'var(--red)',l:'z₁z₂',arrow:1}].map(q=>{const L=Math.hypot(q.x,q.y);if(L>5.6){q.x*=5.6/L;q.y*=5.6/L}return q}))}<div>${lines([{h:'z₁ · z₂',x:`${sg(r1)}·${sg(r2)} cis(${sg(t1)}° + ${sg(t2)}°) = <b>${sg(r1*r2)} cis ${sg(t1+t2)}°</b>`},{h:'z₁ ÷ z₂',x:r2?`${fq(r1,r2)} cis(${sg(t1)}° − ${sg(t2)}°) = <b>${fq(r1,r2)} cis ${sg(t1-t2)}°</b>`:'r₂ ≠ 0'},{h:'Bentuk a + bi',x:`z₁z₂ ≈ ${cf(pr[0],pr[1])}`}])}<p class="hint" style="margin-top:6px">Panah yang terlalu panjang dipendekkan di gambar.</p></div></div>
+ ${h4('Teorema De Moivre')}
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${numIn('pw',pw,'Pangkat n')}</div>
+ <div class="g2" style="margin-bottom:8px"><div class="box"><h5>Bentuk trigonometri</h5><p>[r(cos θ + i sin θ)]ⁿ = rⁿ(cos nθ + i sin nθ)</p></div><div class="box"><h5>Bentuk polar / eksponensial</h5><p>(r cis θ)ⁿ = rⁿ cis nθ · (re<sup>iθ</sup>)ⁿ = rⁿe<sup>inθ</sup></p></div></div>
+ ${lines([{h:'Rumus',x:'(r cis θ)ⁿ = rⁿ cis(nθ)'},{h:'z₁ⁿ',x:`${sg(r1)}<sup>${pw}</sup> cis(${pw}·${sg(t1)}°) = <b>${sg(Math.pow(r1,pw))} cis ${sg(t1*pw)}°</b>`},{h:'Trigonometri',x:`${fmt(Math.pow(r1,pw))}(cos ${sg(t1*pw)}° + i sin ${sg(t1*pw)}°)`},{h:'a + bi',x:`≈ <b>${cf(pn[0],pn[1])}</b>`,r:1}])}
+ ${tip('Contoh: (1 + i)¹⁰ = (√2 cis 45°)¹⁰ = 32 cis 450° = 32 cis 90° = <b>32i</b>. Kurangi 360° kalau sudutnya lewat.')}`}},
+{t:'Akar pangkat n',s:'wₖ = ⁿ√r cis((θ + 360°k)/n)',v:()=>{const n=Math.max(2,Math.min(8,Math.round(S.sel.rn))),r=Math.abs(S.sel.rr),t=S.sel.rt,R=Math.pow(r,1/n);const ws=[...Array(n)].map((_,k)=>{const a=(t+360*k)/n;return {k,a,x:R*Math.cos(a*Math.PI/180),y:R*Math.sin(a*Math.PI/180)}});const sc=R>5.5?5.5/R:1;return `
+ <div class="box red" style="margin-bottom:12px"><h5>zⁿ = r cis θ → wₖ = ⁿ√r · cis(${fr('θ + 360°k','n')}), k = 0, 1, …, n − 1</h5><p>Ada tepat <b>n akar</b>, semuanya di lingkaran berjari-jari ⁿ√r dan berjarak sama (360°/n).</p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${numIn('rn',n,'n (2–8)','min="2" max="8"')}${numIn('rr',r,'r')}${numIn('rt',t,'θ (°)')}</div>
+ <div class="g2" style="align-items:center;margin-top:10px">${plane(300,6,(P,u)=>`<circle cx="${P(0,0)[0]}" cy="${P(0,0)[1]}" r="${R*sc*u}" style="fill:none;stroke:var(--rln);stroke-width:2;stroke-dasharray:5 4"/>`+ws.map(w=>arrow2(P,w.x*sc,w.y*sc,'var(--red)','w'+String(w.k).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[d]).join(''))).join(''))}
+ <div>${lines(ws.map(w=>({h:'k = '+w.k,x:`${fmt(R)} cis ${fmt(w.a)}° ≈ ${cf(w.x,w.y)}`})))}</div></div>
+ ${tip('z⁸ = 1 → wₖ = cis(360°k/8) = cis(k·45°) = cos(kπ/4) + i sin(kπ/4). Untuk z³ = 8: 2, −1 + √3 i, −1 − √3 i.')}`}}
+];
+
+/* ===== BAB 2: VEKTOR ===== */
+const vlen=v=>Math.sqrt(v.reduce((s,x)=>s+x*x,0)),vdot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const vstr=v=>'('+v.map(sg).join(', ')+')';
+const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const sq=v=>{const s=v.reduce((t,x)=>t+x*x,0);return Number.isInteger(s)?rad(s):fmt(Math.sqrt(s))};
+const VEKTOR=[
+{t:'Notasi & panjang vektor',s:'AB = B − A',v:()=>{const A=S.sel.A,B=S.sel.B,AB=B.map((b,i)=>b-A[i]);return `
+ <div class="g2" style="margin-bottom:12px"><div class="box"><h5>Skalar</h5><p>Hanya besar: massa, waktu, suhu.</p></div><div class="box red"><h5>Vektor</h5><p>Besar dan arah: perpindahan, kecepatan, gaya. Ditulis (x, y, z) atau xi + yj + zk.</p></div></div>
+ <div class="arrrow">${arrIn('A',A,['A: x','y','z'])}${arrIn('B',B,['B: x','y','z'])}</div>
+ ${lines([{h:'AB = B − A',x:`${vstr(B)} − ${vstr(A)} = <b>${vstr(AB)}</b>`},{h:'|AB|',x:`√(${AB.map(x=>par(x)+'²').join(' + ')}) = √${sg(AB.reduce((s,x)=>s+x*x,0))} = <b>${sq(AB)}</b>`,r:1}])}
+ ${tip('<b>Titik akhir dikurangi titik awal.</b> BA = A − B = −AB, panjangnya sama.')}`}},
+{t:'Operasi vektor',s:'Jumlah, selisih, skalar',v:()=>{const a=S.sel.va,b=S.sel.vb,k=S.sel.k;const s=[a[0]+b[0],a[1]+b[1]],d=[a[0]-b[0],a[1]-b[1]];return `
+ <div class="arrrow">${arrIn('va',a,['a: x','y'])}${arrIn('vb',b,['b: x','y'])}<div class="arrin">${numIn('k',k,'k')}</div></div>
+ <div class="g2" style="align-items:center;margin-top:10px">${plane(300,8,(P)=>arrow2(P,a[0],a[1],'var(--mu)','a')+arrow2(P,b[0],b[1],'var(--gold)','b')+seg2(P,a[0],a[1],s[0],s[1],'var(--ln)',1.5,'4 4')+seg2(P,b[0],b[1],s[0],s[1],'var(--ln)',1.5,'4 4')+arrow2(P,s[0],s[1],'var(--red)','a+b'))}
+ <div>${lines([{h:'a + b',x:`${vstr(a)} + ${vstr(b)} = <b>${vstr(s)}</b>`},{h:'a − b',x:`<b>${vstr(d)}</b>`},{h:'k · a',x:`${sg(k)}${vstr(a)} = <b>${vstr(a.map(x=>k*x))}</b>`}])}<p class="hint" style="margin-top:6px">a + b = diagonal jajargenjang yang dibentuk a dan b.</p></div></div>
+ ${h4('Kesamaan vektor')}
+ <div class="box"><p>2(−1, ½, −½) + 3(4, 0, 3) + k(2, 1, 3) = (2, −3, −4). Lihat satu komponen yang paling gampang: komponen y → 1 + 0 + k = −3 → <b>k = −4</b>.</p></div>
+ ${h4('Resultan dua vektor dengan sudut apit θ')}
+ <div class="box red" style="margin-bottom:8px"><h5>|R| = |a + b| = √(|a|² + |b|² + 2|a||b| cos θ)</h5><p>Kalau a, b diketahui komponennya, resultan cukup dijumlah: R = a + b + c + ….</p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${numIn('ra',S.sel.ra,'|a|')}${numIn('rb',S.sel.rb,'|b|')}${numIn('rtv',S.sel.rtv,'θ (°)')}</div>
+ ${(()=>{const {ra,rb,rtv}=S.sel,v=ra*ra+rb*rb+2*ra*rb*Math.cos(rtv*Math.PI/180);return lines([{h:'Substitusi',x:`√(${fmt(ra*ra)} + ${fmt(rb*rb)} + 2·${fmt(ra)}·${fmt(rb)}·cos ${fmt(rtv)}°)`},{h:'|R|',x:`√${fmt(v)} ≈ <b>${fmt(Math.sqrt(Math.max(0,v)))}</b>`,r:1}])})()}
+ ${tip('Dua vektor <b>sejajar</b> jika a = k·b. Resultan: θ = 90° → √(a² + b²); θ = 0° → a + b.')}`}},
+{t:'Dot product & sudut',s:'a · b = |a||b| cos θ',v:()=>{const a=S.sel.da,b=S.sel.db,d=vdot(a,b),la=vlen(a),lb=vlen(b),c=la&&lb?d/(la*lb):NaN;return `
+ <div class="arrrow">${arrIn('da',a,['a: x','y','z'])}${arrIn('db',b,['b: x','y','z'])}</div>
+ ${lines([{h:'a · b',x:a.map((x,i)=>`${par(x)}·${par(b[i])}`).join(' + ')+` = <b>${sg(d)}</b>`},{h:'|a|, |b|',x:`${sq(a)} dan ${sq(b)}`},{h:'cos θ',x:`${fr('a · b','|a||b|')} = ${fr(sg(d),sq(a)+' · '+sq(b))} ≈ <b>${fmt(c)}</b>`},{h:'θ',x:Number.isFinite(c)?`≈ <b>${fmt(Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI)}°</b>`:'–'},{h:'Tegak lurus?',x:d===0?'<b>Ya</b>, karena a · b = 0':'Tidak (a · b ≠ 0)',r:1}])}
+ ${tip('Hasil dot product adalah <b>skalar</b>. a ⊥ b ⇔ a · b = 0. Dari |a|, |b|, θ: a · b = |a||b| cos θ.')}`}},
+{t:'Proyeksi vektor',s:'Skalar & vektor',v:()=>{const a=S.sel.da,b=S.sel.db,d=vdot(a,b),bb=vdot(b,b);return `
+ ${p('Memakai a dan b dari bagian dot product. Proyeksi <b>a pada b</b>: penyebutnya selalu memakai b.')}
+ <div class="arrrow">${arrIn('da',a,['a: x','y','z'])}${arrIn('db',b,['b: x','y','z'])}</div>
+ <div class="g2" style="margin-top:10px"><div class="box"><h5>Proyeksi skalar (panjang)</h5><p>|c| = ${fr('|a · b|','|b|')}</p></div><div class="box red"><h5>Proyeksi vektor</h5><p>c = ${fr('a · b','|b|²')} · b</p></div></div>
+ ${lines(bb?[{h:'a · b',x:sg(d)},{h:'|b|²',x:sg(bb)},{h:'Panjang',x:`${fr(Math.abs(d),sq(b))} ≈ <b>${fmt(Math.abs(d)/Math.sqrt(bb))}</b>`},{h:'Vektor',x:`${fq(d,bb)} · ${vstr(b)} = <b>(${b.map(x=>fq(d*x,bb)).join(', ')})</b>`,r:1}]:[{h:'b = 0',x:'tidak bisa diproyeksikan',r:1}])}
+ ${tip('Jebakan: panjang proyeksi dibagi <b>|b|</b>, proyeksi vektor dibagi <b>|b|²</b> lalu dikali <b>b</b> (bukan a).')}`}},
+{t:'Cross product & luas',s:'a × b, ½|AB × AC|',v:()=>{const a=S.sel.ca,b=S.sel.cb,c=vcross(a,b);return `
+ ${p('Hitung a × b seperti determinan matriks 3 × 3 dengan baris i, j, k:')}
+ <div class="arrrow">${arrIn('ca',a,['a: x','y','z'])}${arrIn('cb',b,['b: x','y','z'])}</div>
+ <div style="margin:10px 0">a × b = ${mx([['i','j','k'],a,b])}</div>
+ ${lines([{h:'i',x:`${par(a[1])}·${par(b[2])} − ${par(a[2])}·${par(b[1])} = ${sg(c[0])}`},{h:'j',x:`${par(a[2])}·${par(b[0])} − ${par(a[0])}·${par(b[2])} = ${sg(c[1])}`},{h:'k',x:`${par(a[0])}·${par(b[1])} − ${par(a[1])}·${par(b[0])} = ${sg(c[2])}`},{h:'a × b',x:`<b>${vstr(c)}</b>`},{h:'|a × b|',x:`√${sg(vdot(c,c))} = <b>${sq(c)}</b>`},{h:'Luas',x:`jajargenjang = ${sq(c)}; segitiga = ½ · ${sq(c)} ≈ <b>${fmt(vlen(c)/2)}</b>`,r:1}])}
+ ${h4('Luas segitiga dari vektor posisi (tiga titik)')}
+ <div class="arrrow">${arrIn('P3',S.sel.P3,['P: x','y','z'])}${arrIn('Q3',S.sel.Q3,['Q: x','y','z'])}${arrIn('R3',S.sel.R3,['R: x','y','z'])}</div>
+ ${(()=>{const P=S.sel.P3,PQ=S.sel.Q3.map((v,i)=>v-P[i]),PR=S.sel.R3.map((v,i)=>v-P[i]),c2=vcross(PQ,PR);return lines([{h:'PQ, PR',x:`PQ = ${vstr(PQ)}, PR = ${vstr(PR)}`},{h:'PQ × PR',x:vstr(c2)},{h:'Luas',x:`½ · ${sq(c2)} ≈ <b>${fmt(vlen(c2)/2)}</b>`,r:1}])})()}
+ ${tip('b × a = −(a × b): urutan berpengaruh. Luas segitiga ABC = ½|AB × AC|, pakai vektor sisinya (B − A, C − A), bukan titiknya langsung.')}`}},
+{t:'Identitas |a ± b|²',s:'Dari besar ke dot product',v:()=>{const {ma,mb,mab}=S.sel,d=(mab-ma*ma-mb*mb)/2,m2=ma*ma+mb*mb-2*d;return `
+ <div class="g2" style="margin-bottom:12px"><div class="box"><h5>|a + b|²</h5><p>= |a|² + |b|² + 2 a · b</p></div><div class="box"><h5>|a − b|²</h5><p>= |a|² + |b|² − 2 a · b</p></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${numIn('ma',ma,'|a|')}${numIn('mb',mb,'|b|')}${numIn('mab',mab,'|a + b|²')}</div>
+ ${lines([{h:'a · b',x:`${sg(mab)} = ${sg(ma*ma)} + ${sg(mb*mb)} + 2a·b → a · b = <b>${sg(d)}</b>`},{h:'|a − b|²',x:`${sg(ma*ma)} + ${sg(mb*mb)} − 2(${sg(d)}) = ${sg(m2)}`},{h:'|a − b|',x:`<b>${m2>=0&&Number.isInteger(m2)?rad(m2):fmt(Math.sqrt(m2))}</b>`},{h:'cos θ',x:ma&&mb?`${fq(d,ma*mb)} ≈ ${fmt(d/(ma*mb))}`:'–',r:1}])}
+ ${tip('Contoh soal: |a| = 7, |b| = 5, |a + b| = √73 → masukkan |a + b|² = 73. Hasil |a − b| = 5√3.')}`}}
+];
+
+/* ===== BAB 3: POLINOMIAL ===== */
+function horner(c,a){const r=[c[0]];for(let i=1;i<c.length;i++)r.push(c[i]+r[i-1]*a);return r}
+function kino(c,b,k){const n=c.length-1;if(n<2)return null;const q=[];for(let i=0;i<=n-2;i++){q.push(c[i]+(i>=1?-b*q[i-1]:0)+(i>=2?-k*q[i-2]:0))}const r1=c[n-1]+(n-2>=0?-b*q[n-2]:0)+(n-3>=0?-k*q[n-3]:0),r0=c[n]+(-k*q[n-2]);return {q,r1,r0}}
+const POLINOM=[
+{t:'Pengertian & derajat',s:'Pangkat bulat ≥ 0',v:()=>`
+ <div class="box red" style="margin-bottom:12px"><h5>P(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + … + a₁x + a₀</h5><p>Pangkat x harus <b>bilangan bulat tak negatif</b>. Derajat = pangkat tertinggi yang koefisiennya tidak nol.</p></div>
+ ${h4('Polinomial atau bukan?')}
+ ${game('pl',[['3x⁴ − 2x² + 7',0],['x³ − √2 x',0],['2/x + 1',1],['√x + 1',1],['2ˣ + 1',1],['(x + 1)²',0]],['Polinomial','Bukan'])}
+ ${h4('Operasi')}
+ ${lines([{h:'Tambah',x:'(3x² + 2x + 5) + (2x² − 4x + 3) = 5x² − 2x + 8'},{h:'Kurang',x:'(4x² + 3x − 2) − (x² − 5x + 1) = 3x² + 8x − 3'},{h:'Kali',x:'(x + 2)(x + 3) = x² + 5x + 6'}])}
+ ${tip('Koefisien boleh √2 atau pecahan; yang tidak boleh adalah <b>pangkat x</b> negatif atau pecahan, dan x sebagai pangkat.')}`},
+{t:'Pembagian & Horner',s:'Pembagi (x − a)',v:()=>{const c=parseP(S.sel.hc),a=S.sel.ha;if(c.length<2)return '<div class="detail">Masukkan minimal 2 koefisien.</div>'+txtIn('hc',S.sel.hc,'Koefisien P(x)');const r=horner(c,a);return `
+ <div class="box red" style="margin-bottom:12px"><h5>P(x) = (x − a) · H(x) + S</h5><p>Tulis koefisien dari pangkat tertinggi; pangkat yang hilang tulis 0. Angka bagan = a.</p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${txtIn('hc',S.sel.hc,'Koefisien P(x), pisahkan koma')}${numIn('ha',a,'a (pembagi x − a)')}</div>
+ <p style="margin:10px 0">P(x) = ${polyStr(c)}, dibagi (x ${a<0?'+ '+fmt(-a):'− '+fmt(a)})</p>
+ <div class="scroll"><table class="hor"><tr><td class="hk">${sg(a)}</td>${c.map(x=>`<td>${sg(x)}</td>`).join('')}</tr><tr><td></td><td></td>${r.slice(0,-1).map(x=>`<td class="mu">${sg(x*a)}</td>`).join('')}</tr><tr class="sum"><td></td>${r.map((x,i)=>`<td class="${i===r.length-1?'rem':''}">${sg(x)}</td>`).join('')}</tr></table></div>
+ ${lines([{h:'Hasil bagi',x:`H(x) = <b>${polyStr(r.slice(0,-1))}</b>`},{h:'Sisa',x:`S = <b>${sg(r[r.length-1])}</b>`},{h:'Cek',x:`P(${sg(a)}) = ${sg(peval(c,a))} = sisa ✓`,r:1}])}
+ ${tip('Baris bawah: turunkan angka pertama, kalikan dengan a, jumlahkan ke kolom berikutnya. Angka terakhir = sisa. Pembagi x + 2 → a = <b>−2</b>.')}`}},
+{t:'Horner Kino',s:'Pembagi kuadrat',v:()=>{const c=parseP(S.sel.kc),b=S.sel.kb,k=S.sel.kk,K=kino(c,b,k);if(!K)return '<div class="detail">Masukkan minimal 3 koefisien.</div>'+txtIn('kc',S.sel.kc,'Koefisien P(x)');const n=c.length-1;
+ const row1=c.map((_,i)=>i>=1&&i<=n-1&&i-1<K.q.length?-b*K.q[i-1]:null),row2=c.map((_,i)=>i>=2&&i-2<K.q.length?-k*K.q[i-2]:null);const sums=[...K.q,K.r1,K.r0];return `
+ ${p('Untuk pembagi x² + bx + c, bagan memakai dua angka: <b>−b</b> dan <b>−c</b>. Sisanya berbentuk <b>mx + n</b>.')}
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${txtIn('kc',S.sel.kc,'Koefisien P(x)')}${numIn('kb',b,'b')}${numIn('kk',k,'c')}</div>
+ <p style="margin:10px 0">P(x) = ${polyStr(c)}, dibagi ${polyStr([1,b,k])}</p>
+ <div class="scroll"><table class="hor"><tr><td></td>${c.map(x=>`<td>${sg(x)}</td>`).join('')}</tr><tr><td class="hk">${sg(-b)}</td>${row1.map(x=>`<td class="mu">${x===null?'':sg(x)}</td>`).join('')}</tr><tr><td class="hk">${sg(-k)}</td>${row2.map(x=>`<td class="mu">${x===null?'':sg(x)}</td>`).join('')}</tr><tr class="sum"><td></td>${sums.map((x,i)=>`<td class="${i>=sums.length-2?'rem':''}">${sg(x)}</td>`).join('')}</tr></table></div>
+ ${lines([{h:'Hasil bagi',x:`H(x) = <b>${polyStr(K.q)}</b>`},{h:'Sisa',x:`S(x) = <b>${polyStr([K.r1,K.r0])}</b>`,r:1}])}
+ ${tip('Dua angka terakhir di baris jumlah adalah m dan n untuk sisa mx + n. Format bagan bisa beda antar guru; selalu bisa dicek dengan P = D · H + S.')}`}},
+{t:'Teorema sisa & faktor',s:'Sisa = P(b/a)',v:()=>{const c=parseP(S.sel.tc),a=S.sel.ta,b=S.sel.tb,x=a?b/a:NaN,v=peval(c,x);const cand=[];const p0=Math.abs(c[c.length-1]),q0=Math.abs(c[0]);const dv=n=>{const r=[];for(let i=1;i<=Math.abs(n);i++)if(n%i===0)r.push(i);return r};
+ if(p0&&q0&&Number.isInteger(p0)&&Number.isInteger(q0))dv(p0).forEach(pp=>dv(q0).forEach(qq=>[pp/qq,-pp/qq].forEach(z=>{if(!cand.some(y=>Math.abs(y-z)<1e-9))cand.push(z)})));
+ const roots=cand.filter(z=>Math.abs(peval(c,z))<1e-9);return `
+ <div class="g2" style="margin-bottom:12px"><div class="box red"><h5>Teorema sisa</h5><p>P(x) dibagi (x − a) → sisa P(a). Dibagi (ax − b) → sisa <b>P(b/a)</b>.</p></div><div class="box"><h5>Teorema faktor</h5><p>(x − a) faktor P(x) ⇔ <b>P(a) = 0</b>.</p></div></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${txtIn('tc',S.sel.tc,'Koefisien P(x)')}${numIn('ta',a,'a (pembagi ax − b)')}${numIn('tb',b,'b')}</div>
+ ${lines([{h:'P(x)',x:polyStr(c)},{h:'Akar pembagi',x:`${sg(a)}x − ${par(b)} = 0 → x = ${fq(b,a)}`},{h:'Sisa',x:`P(${fq(b,a)}) = <b>${fmt(v)}</b>`},{h:'Faktor?',x:Math.abs(v)<1e-9?'<b>Ya</b>, sisanya 0':'Bukan faktor',r:1}])}
+ ${h4('Mencari akar rasional')}
+ <p>Calon akar = ± (faktor konstanta)/(faktor koefisien tertinggi). Dari P(x) di atas, yang benar-benar akar: <b>${roots.length?roots.map(z=>Number.isInteger(z)?sg(z):fq(Math.round(z*c[0]),Math.abs(c[0]))).join(', '):'tidak ada akar rasional'}</b>.</p>
+ ${tip('2x² + 3x + 1 dibagi 2x − 1: pakai x = ½ (bukan x = 1). Sisa = 3.')}`}},
+{t:'Sisa pembagi kuadrat',s:'Sisa berbentuk mx + n',v:()=>`
+ ${p('Kalau pembaginya kuadrat yang bisa difaktorkan (x − a)(x − b), sisanya <b>mx + n</b>. Substitusi akar-akar pembagi untuk dapat dua persamaan.')}
+ ${segB('pk',S.sel.pk||'a',[['a','Sisa diketahui'],['b','Sisa hasil kali f·g']])}
+ ${(S.sel.pk||'a')==='a'?steps('pka','f(x) dibagi (x + 1) sisa 10, dibagi (2x − 3) sisa 5. Sisa f(x) dibagi (2x² − x − 3)?',[['Faktorkan','2x² − x − 3 = (x + 1)(2x − 3) → akar −1 dan 3/2'],['Bentuk sisa','f(x) = (2x² − x − 3)H(x) + mx + n'],['x = −1','f(−1) = −m + n = 10'],['x = 3/2','f(3/2) = 3m/2 + n = 5'],['Eliminasi','(5/2)m = −5 → m = −2, n = 8'],['Sisa','<b>−2x + 8</b>']]):steps('pkb','f dibagi (x − 1) sisa 4, dibagi (x + 3) sisa −5. g dibagi (x − 1) sisa 2, dibagi (x + 3) sisa 4. Sisa h = f·g dibagi (x² + 2x − 3)?',[['Akar pembagi','x² + 2x − 3 = (x − 1)(x + 3) → 1 dan −3'],['h(1)','f(1)·g(1) = 4 · 2 = 8 → m + n = 8'],['h(−3)','f(−3)·g(−3) = (−5)(4) = −20 → −3m + n = −20'],['Eliminasi','4m = 28 → m = 7, n = 1'],['Sisa','<b>7x + 1</b>']])}
+ ${h4('Menentukan polinomial dari informasi nilai')}
+ ${steps('pkc','P(x) = 2x³ + ax² + bx + c dengan P(1) = 4, P(−1) = −8, P(2) = 10. Tentukan P(0).',[['P(1)','2 + a + b + c = 4 → a + b + c = 2'],['P(−1)','−2 + a − b + c = −8 → a − b + c = −6'],['Kurangkan','2b = 8 → b = 4, a + c = −2'],['P(2)','16 + 4a + 2b + c = 10 → 4a + c = −14'],['Eliminasi','3a = −12 → a = −4, c = 2'],['Hasil','P(0) = c = <b>2</b>']])}
+ ${h4('Pecahan parsial (kesamaan polinomial)')}
+ <div class="box"><p>${fr('3x − 2','(x − 1)(x − 2)')} = ${fr('a','x − 1')} + ${fr('b','x − 2')} → 3x − 2 = a(x − 2) + b(x − 1). x = 1 → a = −1; x = 2 → b = 4. Jadi a + b = <b>3</b>.</p></div>
+ ${tip('Dua polinomial sama ⇔ koefisien setiap pangkat sama. Trik cepat: substitusi nilai x yang membuat suku-suku hilang.')}`},
+{t:'Akar & Vieta',s:'Jumlah dan hasil kali akar',v:()=>{const c=parseP(S.sel.vc);if(c.length!==4||!c[0])return txtIn('vc',S.sel.vc,'Koefisien a, b, c, d')+'<div class="detail">Masukkan tepat 4 koefisien (ax³ + bx² + cx + d).</div>';const [a,b,cc,d]=c;return `
+ <div class="box red" style="margin-bottom:12px"><h5>ax³ + bx² + cx + d = 0</h5><p>x₁ + x₂ + x₃ = −b/a · x₁x₂ + x₁x₃ + x₂x₃ = c/a · x₁x₂x₃ = −d/a</p></div>
+ ${txtIn('vc',S.sel.vc,'Koefisien a, b, c, d')}
+ ${lines([{h:'P(x)',x:polyStr(c)},{h:'Σ x',x:`−b/a = <b>${fq(-b,a)}</b>`},{h:'Σ x₁x₂',x:`c/a = <b>${fq(cc,a)}</b>`},{h:'x₁x₂x₃',x:`−d/a = <b>${fq(-d,a)}</b>`},{h:'Σ 1/x',x:d?`${fr('Σ x₁x₂','x₁x₂x₃')} = <b>${fq(-cc,d)}</b>`:'–',r:1}])}
+ ${h4('Akar berkebalikan')}
+ <div class="box"><p>Kalau dua akar saling berkebalikan (r dan 1/r), hasil kalinya 1, jadi akar ketiga = x₁x₂x₃ = −d/a. Contoh 2x³ + 3x² + px + 8: akar ketiga −8/2 = −4, lalu P(−4) = 0 → <b>p = −18</b>.</p></div>
+ ${tip('Kalau satu akar diketahui, substitusi dulu untuk cari koefisien yang hilang, lalu Horner untuk faktor sisanya.')}`}}
+];
+
+/* ===== BAB 4: TRANSFORMASI ===== */
+const RF={x:['Sumbu X',[[1,0],[0,-1]]],y:['Sumbu Y',[[-1,0],[0,1]]],o:['Titik O',[[-1,0],[0,-1]]],'y=x':['Garis y = x',[[0,1],[1,0]]],'y=-x':['Garis y = −x',[[0,-1],[-1,0]]],'x=h':['Garis x = h',null],'y=k':['Garis y = k',null]};
+const ROT={90:[[0,-1],[1,0]],180:[[-1,0],[0,-1]],270:[[0,1],[-1,0]],'-90':[[0,1],[-1,0]]};
+const ap=(m,x,y)=>[m[0][0]*x+m[0][1]*y,m[1][0]*x+m[1][1]*y];
+const CM={'ry=x':['Refleksi y = x',[[0,1],[1,0]]],'rx':['Refleksi sumbu X',[[1,0],[0,-1]]],'ry':['Refleksi sumbu Y',[[-1,0],[0,1]]],'r90':['Rotasi 90°',[[0,-1],[1,0]]],'r180':['Rotasi 180°',[[-1,0],[0,-1]]],'r270':['Rotasi 270°',[[0,1],[-1,0]]],'d2':['Dilatasi [O, 2]',[[2,0],[0,2]]]};
+const mm2=(a,b)=>[[a[0][0]*b[0][0]+a[0][1]*b[1][0],a[0][0]*b[0][1]+a[0][1]*b[1][1]],[a[1][0]*b[0][0]+a[1][1]*b[1][0],a[1][0]*b[0][1]+a[1][1]*b[1][1]]];
+const XY=cv('x′','y′'),xy=cv('x','y');
+const TRANS=[
+{t:'Cara matriks',s:'3 langkah semua soal',v:()=>{const M=S.sel.TM,d=det2(M);return `
+ <div class="flow" style="margin-bottom:12px"><div class="fn">1. Tulis matriksnya<small>${XY} = M ${xy} (+ T)</small></div><span class="ar">→</span><div class="fn">2. Nyatakan x, y<small>dalam x′ dan y′</small></div><span class="ar">→</span><div class="fn">3. Substitusi<small>ke persamaan asal, hapus aksen</small></div></div>
+ ${p('Coba matriksmu sendiri. Segitiga abu-abu = asal, segitiga berwarna = bayangan.')}
+ <div class="g2" style="align-items:center"><div><div class="flow mflow">${XY}<span class="ar">=</span>${matIn('TM',M)}${xy}</div>${triTable((x,y)=>ap(M,x,y))}${lines([{h:'det M',x:`${sg(M[0][0])}·${par(M[1][1])} − ${par(M[0][1])}·${par(M[1][0])} = <b>${sg(d)}</b>`},{h:'Luas',x:`luas bayangan = |det M| × luas asal = ${fmt(Math.abs(d))} × 3,5 = <b>${fmt(Math.abs(d)*3.5)}</b>`,r:1}])}</div>${triPlot((x,y)=>ap(M,x,y))}</div>
+ ${h4('Contoh: kurva oleh matriks')}
+ ${steps('t0','Bayangan y = x² oleh matriks '+mx([[1,0],[3,1]])+'?',[['Tulis',`${XY} = ${mx([[1,0],[3,1]])}${xy} = ${cv('x','3x + y')}`],['Nyatakan','x = x′, y = y′ − 3x′'],['Substitusi','y′ − 3x′ = (x′)²'],['Hasil','<b>y = x² + 3x</b>']])}
+ ${h4('Tabel matriks')}
+ <div class="mtab">${[['Refleksi sumbu X',[[1,0],[0,-1]]],['Refleksi sumbu Y',[[-1,0],[0,1]]],['Refleksi titik O',[[-1,0],[0,-1]]],['Refleksi y = x',[[0,1],[1,0]]],['Refleksi y = −x',[[0,-1],[-1,0]]],['Rotasi 90°',[[0,-1],[1,0]]],['Rotasi 180°',[[-1,0],[0,-1]]],['Rotasi 270° (= −90°)',[[0,1],[-1,0]]],['Rotasi θ',[['cos θ','−sin θ'],['sin θ','cos θ']]],['Dilatasi [O, k]',[['k',0],[0,'k']]]].map(r=>`<div class="box"><h5>${r[0]}</h5>${mx(r[1])}</div>`).join('')}</div>
+ ${tip('Rotasi positif = <b>berlawanan arah jarum jam</b>. 90° searah jarum jam = −90° = 270°.')}`}},
+{t:'Translasi',s:'Geser: tambah vektor T',v:()=>{const [a,b]=S.sel.tt;const fn=(x,y)=>[x+a,y+b];return `
+ <div class="box red" style="margin-bottom:12px"><h5>${XY} = ${xy} + ${cv('a','b')}</h5><p>Translasi tidak pakai matriks 2 × 2, tapi penjumlahan vektor. Dibalik: x = x′ − a, y = y′ − b.</p></div>
+ ${arrIn('tt',S.sel.tt,['a (geser x)','b (geser y)'])}
+ <div class="g2" style="align-items:center;margin-top:10px">${triTable(fn)}${triPlot(fn)}</div>
+ ${h4('Contoh soal')}
+ ${steps('t1','Bayangan parabola y = x² + 5 oleh translasi T'+cv(-4,2)+'?',[['Tulis',`${XY} = ${xy} + ${cv(-4,2)} = ${cv('x − 4','y + 2')}`],['Nyatakan','x = x′ + 4, y = y′ − 2'],['Substitusi','y′ − 2 = (x′ + 4)² + 5'],['Hasil','<b>y = (x + 4)² + 7</b>']])}
+ ${tip('Translasi lingkaran: pusat ikut bergeser, jari-jari tetap.')}`}},
+{t:'Refleksi',s:'Cermin',v:()=>{const r=S.sel.rf,h=S.sel.rh;let fn,mat;if(r==='x=h'){fn=(x,y)=>[2*h-x,y];mat=`${XY} = ${cv(`2·${par(h)} − x`,'y')}`}else if(r==='y=k'){fn=(x,y)=>[x,2*h-y];mat=`${XY} = ${cv('x',`2·${par(h)} − y`)}`}else{const M=RF[r][1];fn=(x,y)=>ap(M,x,y);mat=`${XY} = ${mx(M)}${xy}`}
+ const line=P=>r==='x'?seg2(P,-8,0,8,0,'var(--gold)',3):r==='y'?seg2(P,0,-8,0,8,'var(--gold)',3):r==='y=x'?seg2(P,-8,-8,8,8,'var(--gold)',3,'6 4'):r==='y=-x'?seg2(P,-8,8,8,-8,'var(--gold)',3,'6 4'):r==='x=h'?seg2(P,h,-8,h,8,'var(--gold)',3,'6 4'):r==='y=k'?seg2(P,-8,h,8,h,'var(--gold)',3,'6 4'):dot2(P,0,0,'var(--gold)','',6);return `
+ <div class="chips" style="margin-bottom:10px">${Object.keys(RF).map(k=>`<button class="chip ${k===r?'on':''}" data-a="rf" data-v="${k}" style="min-height:40px">${RF[k][0]}</button>`).join('')}</div>
+ ${r==='x=h'||r==='y=k'?`<div style="margin-bottom:10px">${numIn('rh',h,r==='x=h'?'h':'k')}</div>`:''}
+ <div class="box" style="margin-bottom:10px"><p>${mat}</p></div>
+ <div class="g2" style="align-items:center">${triTable(fn)}${triPlot(fn,line)}</div>
+ ${h4('Contoh soal (sering jebakan)')}
+ ${steps('t2','Bayangan parabola y = x² − 2 oleh refleksi terhadap sumbu Y?',[['Tulis',`${XY} = ${mx([[-1,0],[0,1]])}${xy} = ${cv('−x','y')}`],['Nyatakan','x = −x′, y = y′'],['Substitusi','y′ = (−x′)² − 2 = x′² − 2'],['Hasil','<b>y = x² − 2</b> (tetap sama, karena (−x)² = x²)']])}
+ <div style="height:10px"></div>
+ ${steps('t2b','Bayangan garis y = 3x − 1 oleh refleksi terhadap garis y = 2?',[['Tulis',`${XY} = ${cv('x','2·2 − y')}`],['Nyatakan','x = x′, y = 4 − y′'],['Substitusi','4 − y′ = 3x′ − 1'],['Hasil','<b>y = −3x + 5</b>']])}
+ ${tip('Cermin x = h: (2h − x, y). Cermin y = k: (x, 2k − y). Hati-hati: refleksi sumbu Y mengganti x jadi −x; kalau dikuadratkan, tandanya hilang.')}`}},
+{t:'Rotasi',s:'Pusat O atau P(a, b)',v:()=>{const d=+S.sel.rd,[pa,pb]=S.sel.rp,M=ROT[d];const fn=(x,y)=>{const [u,v]=ap(M,x-pa,y-pb);return [u+pa,v+pb]};return `
+ ${segB('rd',d,[[90,'90°'],[180,'180°'],[270,'270°'],[-90,'−90° (searah jam)']])}
+ ${arrIn('rp',S.sel.rp,['Pusat a','Pusat b'])}
+ <div class="box" style="margin:10px 0"><p>${pa||pb?`${cv('x′ − '+par(pa),'y′ − '+par(pb))} = ${mx(M)}${cv('x − '+par(pa),'y − '+par(pb))}`:`${XY} = ${mx(M)}${xy}`}</p><p class="hint" style="margin-top:6px">R<sub>θ</sub> = ${mx([['cos θ','−sin θ'],['sin θ','cos θ']])}, θ = ${d}° → cos = ${sg(M[0][0])}, sin = ${sg(M[1][0])}</p></div>
+ <div class="g2" style="align-items:center">${triTable(fn)}${triPlot(fn,P=>dot2(P,pa,pb,'var(--gold)','P',6))}</div>
+ ${h4('Contoh soal')}
+ ${steps('t3','Bayangan parabola y = x² + 1 oleh rotasi R(O, 90°)?',[['Tulis',`${XY} = ${mx([[0,-1],[1,0]])}${xy} = ${cv('−y','x')}`],['Nyatakan','y = −x′, x = y′'],['Substitusi','−x′ = (y′)² + 1'],['Hasil','<b>x = −y² − 1</b>']])}
+ <div style="height:10px"></div>
+ ${steps('t3b','Bayangan garis y = 3x oleh rotasi 90° dengan pusat (4, 2)?',[['Tulis',`${cv('x′ − 4','y′ − 2')} = ${mx([[0,-1],[1,0]])}${cv('x − 4','y − 2')} = ${cv('−y + 2','x − 4')}`],['Nyatakan','−y + 2 = x′ − 4 → y = 6 − x′; x − 4 = y′ − 2 → x = y′ + 2'],['Substitusi','6 − x′ = 3(y′ + 2) → 6 − x′ = 3y′ + 6'],['Hasil','<b>x + 3y = 0</b>']])}
+ ${tip('Pusat P(a, b): kurangi pusat dulu, putar terhadap O, lalu tambah pusat lagi. Lingkaran: cukup putar pusatnya, jari-jari tetap.')}`}},
+{t:'Dilatasi',s:'[P, k]',v:()=>{const k=S.sel.dk,[pa,pb]=S.sel.dp;const fn=(x,y)=>[pa+k*(x-pa),pb+k*(y-pb)];return `
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${numIn('dk',k,'Faktor k')}</div>
+ ${arrIn('dp',S.sel.dp,['Pusat a','Pusat b'])}
+ <div class="box" style="margin:10px 0"><p>${pa||pb?`${cv('x′ − '+par(pa),'y′ − '+par(pb))} = ${mx([[sg(k),0],[0,sg(k)]])}${cv('x − '+par(pa),'y − '+par(pb))}`:`${XY} = ${mx([[sg(k),0],[0,sg(k)]])}${xy}`}</p></div>
+ <div class="g2" style="align-items:center">${triTable(fn)}${triPlot(fn,P=>dot2(P,pa,pb,'var(--gold)','P',6))}</div>
+ ${lines([{h:'Luas',x:`luas bayangan = k² × luas asal = ${fmt(k*k)} × 3,5 = <b>${fmt(k*k*3.5)}</b>`},{h:'Lingkaran',x:`jari-jari r → |k|·r = ${fmt(Math.abs(k))}r`,r:1}])}
+ ${h4('Contoh soal')}
+ ${steps('t4','Bayangan garis y = x + 3 oleh dilatasi [O, 3]?',[['Tulis',`${XY} = ${mx([[3,0],[0,3]])}${xy} = ${cv('3x','3y')}`],['Nyatakan','x = ⅓x′, y = ⅓y′'],['Substitusi','⅓y′ = ⅓x′ + 3 → kali 3'],['Hasil','<b>y = x + 9</b>']])}
+ ${tip('k > 1 membesar, 0 < k < 1 mengecil, k < 0 berlawanan arah. Luas dikali k² (bukan k).')}`}},
+{t:'Komposisi & luas',s:'Kerjakan dari kanan',v:()=>{const a=CM[S.sel.c1],b=CM[S.sel.c2],P=mm2(b[1],a[1]);const fn=(x,y)=>ap(P,x,y);return `
+ ${p('Transformasi pertama T₁ lalu T₂: matriks gabungan = <b>M₂ · M₁</b> (yang dikerjakan duluan ditulis paling kanan).')}
+ <div class="g2"><label class="nin"><span>T₁ (pertama)</span><select data-in="c1">${Object.keys(CM).map(k=>`<option value="${k}" ${k===S.sel.c1?'selected':''}>${CM[k][0]}</option>`).join('')}</select></label><label class="nin"><span>T₂ (kedua)</span><select data-in="c2">${Object.keys(CM).map(k=>`<option value="${k}" ${k===S.sel.c2?'selected':''}>${CM[k][0]}</option>`).join('')}</select></label></div>
+ <div class="box" style="margin:10px 0"><p>M = M₂ · M₁ = ${mx(b[1])}${mx(a[1])} = ${mx(P)}</p><p class="hint" style="margin-top:6px">det M = ${sg(det2(P))} → luas dikali ${fmt(Math.abs(det2(P)))}</p></div>
+ <div class="g2" style="align-items:center">${triTable(fn)}${triPlot(fn)}</div>
+ ${h4('Contoh soal')}
+ ${steps('t5','Garis 2x − y + 4 = 0 dicerminkan terhadap y = x, lalu dirotasi 270°. Bayangannya?',[['Matriks',`M = R₂₇₀ · M<sub>y=x</sub> = ${mx([[0,1],[-1,0]])}${mx([[0,1],[1,0]])} = ${mx([[1,0],[0,-1]])}`],['Tulis',`${XY} = ${mx([[1,0],[0,-1]])}${xy} = ${cv('x','−y')}`],['Nyatakan','x = x′, y = −y′'],['Substitusi','2x′ − (−y′) + 4 = 0'],['Hasil','<b>2x + y + 4 = 0</b>']])}
+ <div style="height:10px"></div>
+ ${steps('t5b','f : (x, y) → (x + y, 2x − y) dan g : (x, y) → (2x − y, −5x + 3y). Matriks f ∘ g?',[['Matriks f, g',`F = ${mx([[1,1],[2,-1]])}, G = ${mx([[2,-1],[-5,3]])}`],['f ∘ g','g dulu, baru f → F · G'],['Kalikan',`${mx([[1,1],[2,-1]])}${mx([[2,-1],[-5,3]])} = ${mx(['2 − 5','−1 + 3'].map((v,i)=>[v,['4 + 5','−2 − 3'][i]]).map((_,i)=>i?['4 + 5','−2 − 3']:['2 − 5','−1 + 3']))}`],['Hasil',mx([[-3,2],[9,-5]])]])}
+ ${tip('Luas bayangan = |det M| × luas asal. Translasi, refleksi, rotasi tidak mengubah luas.')}`}}
+];
+const det2=m=>m[0][0]*m[1][1]-m[0][1]*m[1][0];
+
+const CH={kompleks:{steps:KOMPLEKS,next:'vektor',nt:'Lanjut ke Vektor →'},vektor:{steps:VEKTOR,next:'polinom',nt:'Lanjut ke Polinom →'},polinom:{steps:POLINOM,next:'transgeo',nt:'Lanjut ke Transgeo →'},transgeo:{steps:TRANS,next:'latihan',nt:'Mulai latihan →'}};
+
+/* ===== tutor ===== */
+function shell(b){return `<div class="tutor card"><aside class="t-side"><div class="ts-h">Alur materi</div><div class="steps" id="nav-${b}"></div></aside><div class="t-main"><div class="tm-top"><div><div class="tm-k" id="k-${b}"></div><h2 class="tm-title" id="ti-${b}"></h2></div><span class="badge" id="c-${b}"></span></div><div class="tm-prog"><i id="pr-${b}"></i></div><div class="tm-body" id="bd-${b}"></div><div class="tm-foot"><button class="btn" data-a="prev" data-b="${b}" id="pv-${b}">← Sebelumnya</button><span class="count" id="ct-${b}"></span><button class="btn primary" data-a="next" data-b="${b}" id="nx-${b}">Lanjut →</button></div></div></div>`}
+function renderStep(b,anim){const L=CH[b].steps,i=S.step[b],st=L[i];S.done.add(b+':'+i);save();
+ $('#k-'+b).textContent='Langkah '+(i+1);$('#ti-'+b).textContent=st.t;$('#c-'+b).textContent=st.s;
+ $('#pr-'+b).style.width=((i+1)/L.length*100)+'%';$('#ct-'+b).textContent=`${i+1} dari ${L.length}`;$('#pv-'+b).disabled=i===0;
+ $('#nx-'+b).textContent=i<L.length-1?'Lanjut →':CH[b].nt;
+ const bd=$('#bd-'+b);bd.innerHTML=st.v();if(anim){bd.classList.remove('sw');void bd.offsetWidth;bd.classList.add('sw')}
+ const nav=$('#nav-'+b);nav.innerHTML=L.map((x,j)=>`<button class="sn ${j===i?'cur':S.done.has(b+':'+j)?'done':''}" data-a="go" data-b="${b}" data-i="${j}"><span class="d">${S.done.has(b+':'+j)&&j!==i?'✓':j+1}</span><span>${x.t}</span></button>`).join('');
+ const cur=$('.sn.cur',nav);if(cur&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:cur.offsetLeft-nav.clientWidth/2+cur.offsetWidth/2,behavior:'smooth'});renderHome()}
+function rerender(keepFocus){if(!CH[S.page])return;const y=scrollY;let f=null;const a=document.activeElement;if(keepFocus&&a&&a.dataset){f={in:a.dataset.in,m:a.dataset.m,r:a.dataset.r,c:a.dataset.c,v:a.dataset.v,i:a.dataset.i,s:a.selectionStart}}
+ renderStep(S.page,false);scrollTo(0,y);
+ if(f){const el=f.in?$(`[data-in="${f.in}"]`):f.m?$(`[data-m="${f.m}"][data-r="${f.r}"][data-c="${f.c}"]`):f.v?$(`input[data-v="${f.v}"][data-i="${f.i}"]`):null;if(el){el.focus({preventScroll:true});try{if(f.s!=null&&el.type==='text')el.setSelectionRange(f.s,f.s)}catch(e){}}}}
+function goStep(b,i,scroll){const L=CH[b].steps;i=Math.max(0,Math.min(L.length-1,i));if(i===S.step[b])return;S.step[b]=i;renderStep(b,true);SFX.step();
+ if(scroll){const t=$('#t-'+b).getBoundingClientRect().top+scrollY-$('#top').offsetHeight-10;if(scrollY>t)scrollTo({top:t,behavior:'smooth'})}}
+
+/* ===== soal ===== */
+const Q=[["Hitung", "Diketahui z = <span class=\"frac\"><i>2 − 3i</i><i>1 + i</i></span>. Nilai z̄ + <span class=\"frac\"><i>1</i><i>z</i></span> adalah ….", ["<span class=\"frac\"><i>−15 + 25i</i><i>26</i></span>", "<span class=\"frac\"><i>−15 + 75i</i><i>26</i></span>", "<span class=\"frac\"><i>−3 + 15i</i><i>13</i></span>", "<span class=\"frac\"><i>−1 + 5i</i><i>13</i></span>", "<span class=\"frac\"><i>−5 + 15i</i><i>26</i></span>"], 1, "Rasionalkan: z = (2 − 3i)(1 − i)/2 = (−1 − 5i)/2, jadi z̄ = (−1 + 5i)/2. 1/z = 2/(−1 − 5i) = (−1 + 5i)/13. Jumlah = (−1 + 5i)(½ + 1/13) = (−15 + 75i)/26.", ["kompleks", 1], "b"], ["Hitung", "Jika z = −√3 + i, nilai z⁶ adalah ….", ["64", "−64", "−32 + 32√3 i", "32 − 32√3 i", "64i"], 1, "|z| = 2, z di kuadran II dengan tan θ = −1/√3 → θ = 150°. z⁶ = 2⁶ cis 900° = 64 cis 180° = −64.", ["kompleks", 4], "b"], ["Analisis", "Jika (2 + i)z + (1 + i)z̄ = 21 + 10i, dengan z̄ konjugat z, maka z = ….", ["7 + 4i", "−4 + 7i", "4 − 7i", "7 − i", "7 − 4i"], 4, "Misal z = a + bi. (2 + i)(a + bi) + (1 + i)(a − bi) = 3a + (2a + b)i = 21 + 10i → a = 7, b = 10 − 14 = −4. <i>(Pembahasan di PDF keliru; kuncinya z = 7 − 4i.)</i>", ["kompleks", 1], "b"], ["Hitung", "Diketahui w = <span class=\"frac\"><i>a + bi</i><i>2 − i</i></span>. Jika Re(w) = 3 dan Im(w) = 1, nilai a + b adalah ….", ["8", "10", "12", "14", "6"], 4, "w = 3 + i, jadi a + bi = (3 + i)(2 − i) = 6 − 3i + 2i − i² = 7 − i. a = 7, b = −1, a + b = 6.", ["kompleks", 1], "b"], ["Hitung", "Titik A dan B pada bidang kompleks menyatakan z₁ = 2 − 3i dan z₂ = −4 + i. Panjang AB adalah ….", ["√52", "√10", "√26", "√40", "√65"], 0, "AB = |z₂ − z₁| = |−6 + 4i| = √(36 + 16) = √52. <i>(Di PDF kuncinya tertukar ke C; yang benar D.)</i>", ["kompleks", 2], "b"], ["Konsep", "Akar-akar persamaan z⁴ = 16 cis 120° memiliki argumen ….", ["30°, 120°, 210°, 300°", "15°, 105°, 195°, 285°", "40°, 130°, 220°, 310°", "30°, 90°, 150°, 210°", "60°, 150°, 240°, 330°"], 0, "θₖ = (120° + 360°k)/4, k = 0, 1, 2, 3 → 30°, 120°, 210°, 300°. Modulus tiap akar ⁴√16 = 2.", ["kompleks", 5], "b"], ["Analisis", "Jika z + z̄ = 6 dan z · z̄ = 25, maka |z − 1|² adalah ….", ["16", "20", "25", "4", "29"], 1, "z = a + bi: 2a = 6 → a = 3; a² + b² = 25 → b² = 16. |z − 1|² = (3 − 1)² + b² = 4 + 16 = 20. <i>(Opsi di PDF tertukar dengan soal lain; ini versi yang diperbaiki.)</i>", ["kompleks", 2], "b"], ["Analisis", "Himpunan titik z yang memenuhi |z − (1 + 2i)| = |z − (5 − 2i)| merupakan garis ….", ["x + y = 3", "2x − y = 5", "x − y = 3", "x + 2y = 4", "x − 2y = 3"], 2, "Titik yang jaraknya sama ke (1, 2) dan (5, −2): (x − 1)² + (y − 2)² = (x − 5)² + (y + 2)² → −2x − 4y + 5 = −10x + 4y + 29 → 8x − 8y = 24 → x − y = 3.", ["kompleks", 2], "b"], ["Hitung", "Titik P(2, −1) direfleksikan terhadap garis y = x, lalu dirotasi 90° berlawanan arah jarum jam terhadap O. Koordinat akhirnya adalah ….", ["(1, 2)", "(−2, −1)", "(−1, 2)", "(2, 1)", "(1, −2)"], 1, "Refleksi y = x: <span class=\"mx\" style=\"--c:2\"><i>0</i><i>1</i><i>1</i><i>0</i></span><span class=\"mx\" style=\"--c:1\"><i>2</i><i>−1</i></span> = <span class=\"mx\" style=\"--c:1\"><i>−1</i><i>2</i></span>. Rotasi 90°: <span class=\"mx\" style=\"--c:2\"><i>0</i><i>−1</i><i>1</i><i>0</i></span><span class=\"mx\" style=\"--c:1\"><i>−1</i><i>2</i></span> = <span class=\"mx\" style=\"--c:1\"><i>−2</i><i>−1</i></span>.", ["transgeo", 5], "b"], ["Analisis", "Matriks A = <span class=\"mx\" style=\"--c:2\"><i>p</i><i>2</i><i>−1</i><i>3</i></span> memetakan titik (1, 2) menjadi (7, 5). Nilai p dan det A berturut-turut adalah ….", ["3 dan 7", "5 dan 13", "3 dan 11", "3 dan 9", "7 dan 11"], 2, "<span class=\"mx\" style=\"--c:2\"><i>p</i><i>2</i><i>−1</i><i>3</i></span><span class=\"mx\" style=\"--c:1\"><i>1</i><i>2</i></span> = <span class=\"mx\" style=\"--c:1\"><i>p + 4</i><i>5</i></span> = <span class=\"mx\" style=\"--c:1\"><i>7</i><i>5</i></span> → p = 3. det A = 3·3 − 2·(−1) = 11.", ["transgeo", 0], "b"], ["Analisis", "Garis 3x − 2y + 4 = 0 direfleksikan terhadap sumbu-y, kemudian ditranslasikan oleh T<span class=\"mx\" style=\"--c:1\"><i>2</i><i>−3</i></span>. Persamaan bayangannya adalah ….", ["3x + 2y + 4 = 0", "3x − 2y + 4 = 0", "3x − 2y − 4 = 0", "3x + 2y − 4 = 0", "−3x + 2y − 4 = 0"], 3, "Refleksi sumbu-y: <span class=\"mx\" style=\"--c:1\"><i>x′</i><i>y′</i></span> = <span class=\"mx\" style=\"--c:2\"><i>−1</i><i>0</i><i>0</i><i>1</i></span><span class=\"mx\" style=\"--c:1\"><i>x</i><i>y</i></span> → x = −x′: −3x − 2y + 4 = 0 ⇔ 3x + 2y − 4 = 0. Translasi: x = x′ − 2, y = y′ + 3 → 3(x′ − 2) + 2(y′ + 3) − 4 = 3x′ + 2y′ − 4 = 0.", ["transgeo", 5], "b"], ["Analisis", "Lingkaran (x − 2)² + (y + 1)² = 9 didilatasikan berpusat di C(1, 1) dengan faktor skala −2. Persamaan bayangannya adalah ….", ["(x − 3)² + (y − 5)² = 36", "(x + 1)² + (y − 5)² = 36", "(x + 1)² + (y + 5)² = 36", "(x − 3)² + (y + 5)² = 36", "(x + 1)² + (y − 5)² = 18"], 1, "Pusat (2, −1): <span class=\"mx\" style=\"--c:1\"><i>x′ − 1</i><i>y′ − 1</i></span> = <span class=\"mx\" style=\"--c:2\"><i>−2</i><i>0</i><i>0</i><i>−2</i></span><span class=\"mx\" style=\"--c:1\"><i>2 − 1</i><i>−1 − 1</i></span> = <span class=\"mx\" style=\"--c:1\"><i>−2</i><i>4</i></span> → pusat baru (−1, 5). Jari-jari |−2| · 3 = 6.", ["transgeo", 4], "b"], ["Analisis", "Titik A(4, 1) dirotasikan 90° searah jarum jam terhadap pusat (1, 2), lalu ditranslasikan oleh <span class=\"mx\" style=\"--c:1\"><i>−2</i><i>3</i></span>. Bayangan akhir A adalah ….", ["(−2, −1)", "(−1, −2)", "(−2, 2)", "(2, −1)", "(0, −1)"], 2, "<span class=\"mx\" style=\"--c:1\"><i>x′ − 1</i><i>y′ − 2</i></span> = <span class=\"mx\" style=\"--c:2\"><i>0</i><i>1</i><i>−1</i><i>0</i></span><span class=\"mx\" style=\"--c:1\"><i>4 − 1</i><i>1 − 2</i></span> = <span class=\"mx\" style=\"--c:1\"><i>−1</i><i>−3</i></span> → (0, −1). Translasi: (0 − 2, −1 + 3) = (−2, 2). (0, −1) baru hasil rotasi.", ["transgeo", 3], "b"], ["Konsep", "Sebuah transformasi memetakan (1, 0) → (2, 1) dan (0, 1) → (−1, 3). Matriks transformasinya adalah ….", ["<span class=\"mx\" style=\"--c:2\"><i>2</i><i>−1</i><i>1</i><i>3</i></span>", "<span class=\"mx\" style=\"--c:2\"><i>2</i><i>1</i><i>−1</i><i>3</i></span>", "<span class=\"mx\" style=\"--c:2\"><i>1</i><i>2</i><i>3</i><i>−1</i></span>", "<span class=\"mx\" style=\"--c:2\"><i>2</i><i>−1</i><i>3</i><i>1</i></span>", "<span class=\"mx\" style=\"--c:2\"><i>−1</i><i>2</i><i>3</i><i>1</i></span>"], 0, "Bayangan (1, 0) jadi <b>kolom pertama</b>, bayangan (0, 1) jadi <b>kolom kedua</b>: <span class=\"mx\" style=\"--c:2\"><i>2</i><i>−1</i><i>1</i><i>3</i></span>.", ["transgeo", 0], "b"], ["Hitung", "Segitiga A(0, 0), B(4, 0), C(1, 3) ditransformasikan oleh matriks <span class=\"mx\" style=\"--c:2\"><i>1</i><i>2</i><i>2</i><i>1</i></span>. Luas bayangannya adalah ….", ["6", "9", "12", "18", "15"], 3, "Luas awal = ½ · 4 · 3 = 6. det = 1 − 4 = −3. Luas bayangan = |−3| · 6 = 18.", ["transgeo", 5], "b"], ["Analisis", "Segitiga dengan luas 18 satuan² ditransformasikan oleh matriks <span class=\"mx\" style=\"--c:2\"><i>3</i><i>0</i><i>1</i><i>1</i></span>, lalu oleh matriks <span class=\"mx\" style=\"--c:2\"><i>1</i><i>2</i><i>0</i><i>3</i></span>. Luas bayangan akhirnya adalah ….", ["18", "36", "54", "180", "162"], 4, "det pertama = 3, det kedua = 3. Faktor luas = |3 · 3| = 9. Luas = 18 · 9 = 162.", ["transgeo", 5], "b"], ["Analisis", "Polinomial P(x) = 2x⁴ − 3x³ + ax² + bx + 5 dibagi (x² − x − 2) bersisa 4x − 1. Nilai a + b adalah ….", ["−3", "−1", "1", "3", "5"], 3, "Akar pembagi 2 dan −1. P(2) = 4·2 − 1 = 7 → 4a + 2b = −6. P(−1) = −5 → a − b = −15. Diperoleh a = −6, b = 9, a + b = 3.", ["polinom", 4], "b"], ["Analisis", "Polinomial monik P(x) berderajat tiga memiliki faktor (x − 2) dan (x + 1), serta P(0) = −6. Nilai P(3) adalah ….", ["18", "20", "22", "24", "26"], 3, "P(x) = (x − 2)(x + 1)(x + c). P(0) = −2c = −6 → c = 3. P(3) = 1 · 4 · 6 = 24.", ["polinom", 4], "b"], ["Konsep", "Manakah yang BUKAN polinomial dalam x?", ["x⁻² + 5x", "4x³ − x + 7", "√3 x² + 2x", "(2x − 1)³", "<span class=\"frac\"><i>x² + 1</i><i>4</i></span>"], 0, "x⁻² punya pangkat negatif, jadi bukan polinomial. √3 dan 1/4 hanya koefisien, boleh. <i>(Opsi di PDF tertukar dengan soal lain; ini versi yang diperbaiki.)</i>", ["polinom", 0], "b"], ["Analisis", "Polinomial P(x) = 2x³ + ax² + bx + c memenuhi P(1) = 4, P(−1) = −8, dan P(2) = 10. Nilai P(0) adalah ….", ["−2", "−1", "0", "1", "2"], 4, "a + b + c = 2, a − b + c = −6 → b = 4, a + c = −2. 4a + 2b + c = −6 → 4a + c = −14 → a = −4, c = 2. P(0) = c = 2.", ["polinom", 4], "b"], ["Hitung", "Hasil bagi dan sisa pembagian 2x⁴ − 3x³ + 4x² − x + 5 oleh x² − 2x + 1 berturut-turut adalah ….", ["2x² − x + 4 dan 6x − 1", "2x² + x − 4 dan 6x + 1", "2x² + x + 4 dan 6x + 1", "2x² − x − 4 dan 6x − 1", "2x² + 3x + 4 dan 2x + 1"], 2, "Horner Kino dengan −b = 2, −c = −1: koefisien 2, −3, 4, −1, 5 → hasil 2, 1, 4 dan sisa 6, 1. Jadi 2x² + x + 4 dan 6x + 1.", ["polinom", 2], "b"], ["Analisis", "Jika P(x) = x⁴ + ax³ + bx² + cx + 2 habis dibagi x² − 1 dan P(2) = 24, nilai a + b + c adalah ….", ["−5", "−1", "1", "−3", "3"], 3, "Habis dibagi x² − 1 → P(1) = 0: 1 + a + b + c + 2 = 0 → a + b + c = −3. (Cukup P(1); P(2) dipakai kalau ditanya a, b, c satu per satu.)", ["polinom", 3], "b"], ["Hitung", "Diketahui a = (2, −1, 2) dan b = (1, 2, 2). Nilai kosinus sudut antara a dan b adalah ….", ["<span class=\"frac\"><i>4</i><i>9</i></span>", "<span class=\"frac\"><i>1</i><i>3</i></span>", "<span class=\"frac\"><i>5</i><i>9</i></span>", "<span class=\"frac\"><i>2</i><i>3</i></span>", "<span class=\"frac\"><i>4</i><i>3</i></span>"], 0, "a · b = 2 − 2 + 4 = 4. |a| = 3, |b| = 3. cos θ = 4/9.", ["vektor", 2], "b"], ["Jebakan", "Vektor a = (3, −1, 2) dan b = (1, 2, 2). Panjang proyeksi skalar a pada b adalah ….", ["<span class=\"frac\"><i>5</i><i>3</i></span>", "1", "<span class=\"frac\"><i>4</i><i>3</i></span>", "2", "<span class=\"frac\"><i>5</i><i>9</i></span>"], 0, "a · b = 3 − 2 + 4 = 5, |b| = 3. Panjang proyeksi = 5/3. 5/9 kalau salah dibagi |b|².", ["vektor", 3], "b"], ["Hitung", "Diketahui u = 2a − b dan v = a + 3b, dengan a = (1, 2) dan b = (−2, 1). Resultan u + v adalah ….", ["(−3, 9)", "(−3, 8)", "(1, 9)", "(3, −9)", "(−1, 8)"], 4, "u + v = 3a + 2b = (3, 6) + (−4, 2) = (−1, 8). <i>(Di PDF kuncinya tertulis A; yang benar B.)</i>", ["vektor", 1], "b"], ["Hitung", "Titik A dan B memiliki vektor posisi a = (2, −1, 3) dan b = (5, 1, −1). Panjang AB adalah ….", ["√21", "√29", "29", "√41", "5"], 1, "AB = b − a = (3, 2, −4). |AB| = √(9 + 4 + 16) = √29. <i>(Opsi di PDF tertukar; ini versi yang diperbaiki.)</i>", ["vektor", 0], "b"], ["Hitung", "Luas segitiga dengan titik A(1, 0, 2), B(3, 1, −1), dan C(0, 2, 1) adalah ….", ["5√3", "<span class=\"frac\"><i>5√5</i><i>2</i></span>", "5√5", "10", "<span class=\"frac\"><i>5√3</i><i>2</i></span>"], 4, "AB = (2, 1, −3), AC = (−1, 2, −1). AB × AC = (5, 5, 5), panjangnya 5√3. Luas = ½ · 5√3.", ["vektor", 4], "b"], ["Hitung", "Diketahui a = (1, 2, −1) dan b = (2, k, 2). Jika sudut antara a dan b adalah 90°, nilai k adalah ….", ["−2", "−1", "0", "1", "2"], 2, "a · b = 2 + 2k − 2 = 0 → k = 0.", ["vektor", 2], "b"], ["Hitung", "Vektor a = (2, 1, −2) dan b = (1, −2, 1). Luas jajargenjang yang dibentuk kedua vektor adalah ….", ["√45", "√54", "√63", "√50", "√72"], 3, "a × b = (−3, −4, −5), |a × b| = √50. <i>(Opsi di PDF tidak memuat √50; sudah diperbaiki.)</i>", ["vektor", 4], "b"], ["Hitung", "Titik A(2, 3) dirotasi 90° berlawanan arah jarum jam dengan pusat P(1, 1). Bayangannya adalah ….", ["(−3, 2)", "(−2, 2)", "(−1, 2)", "(0, 2)", "(3, −2)"], 2, "<span class=\"mx\" style=\"--c:1\"><i>x′ − 1</i><i>y′ − 1</i></span> = <span class=\"mx\" style=\"--c:2\"><i>0</i><i>−1</i><i>1</i><i>0</i></span><span class=\"mx\" style=\"--c:1\"><i>2 − 1</i><i>3 − 1</i></span> = <span class=\"mx\" style=\"--c:1\"><i>−2</i><i>1</i></span> → A′ = (−2 + 1, 1 + 1) = (−1, 2).", ["transgeo", 3], "b"], ["Hitung", "Nilai dari (1 + i)²⁰ adalah ….", ["−20i", "20i", "−1.024i", "−1.024", "1.024"], 3, "(1 + i)² = 2i, jadi (1 + i)²⁰ = (2i)¹⁰ = 1.024 · i¹⁰ = 1.024 · (−1) = −1.024.", ["kompleks", 4], "l"], ["Hitung", "Bentuk polar dari bilangan kompleks z = √3 + i adalah ….", ["z = cos 30° + i sin 30°", "z = 2(cos 30° + i sin 30°)", "z = √2(cos 30° + i sin 30°)", "z = 2(cos 60° + i sin 60°)", "z = 2(sin 30° + i cos 30°)"], 1, "r = √(3 + 1) = 2, tan θ = 1/√3 dan kuadran I → θ = 30°.", ["kompleks", 3], "l"], ["Jebakan", "Jika z = <span class=\"frac\"><i>i</i><i>2 − i</i></span>, maka nilai Im(z) adalah ….", ["−<span class=\"frac\"><i>2</i><i>5</i></span>", "−<span class=\"frac\"><i>1</i><i>5</i></span>", "<span class=\"frac\"><i>1</i><i>5</i></span>", "<span class=\"frac\"><i>2</i><i>5</i></span>", "<span class=\"frac\"><i>4</i><i>5</i></span>"], 3, "z = i(2 + i)/5 = (−1 + 2i)/5 → Im(z) = 2/5.", ["kompleks", 1], "l"], ["Hitung", "Persamaan kuadrat yang memiliki solusi x₁ = 1 + i dan x₂ = 1 − i adalah ….", ["x² − 2x + 4 = 0", "x² − 4x + 2 = 0", "x² − 2 = 0", "x² + 2x − 2 = 0", "x² − 2x + 2 = 0"], 4, "x₁ + x₂ = 2, x₁x₂ = (1 + i)(1 − i) = 2. Persamaan: x² − 2x + 2 = 0.", ["kompleks", 1], "l"], ["Konsep", "Himpunan bilangan kompleks pada daerah lingkaran tertutup berpusat di (0, −2) dengan jari-jari 1 memenuhi pertaksamaan ….", ["|z + 2i| ≤ 1", "|z − 2i| ≤ 1", "|z + 2| < 1", "|z − 2| < 1", "|z + 4i| ≤ 1"], 0, "Pusat (0, −2) = −2i, jadi |z − (−2i)| ≤ 1 → |z + 2i| ≤ 1. Tertutup → pakai ≤.", ["kompleks", 2], "l"], ["Hitung", "Nilai dari z = 4e<sup>2πi/9</sup> · 3e<sup>4πi/9</sup> adalah ….", ["−6 + 6√3 i", "−12 + 12√3 i", "12 − 12√3 i", "6 + 6√3 i", "16 + 6√3 i"], 0, "12 e<sup>i(6π/9)</sup> = 12 cis 120° = 12(−½ + ½√3 i) = −6 + 6√3 i.", ["kompleks", 4], "l"], ["Hitung", "√50 (cos 3π/4 + i sin 3π/4) = ….", ["2 − 2i", "−5 + 5i", "4 − 2i", "√2 − 2i", "√2 + 2i"], 1, "cos 135° = −½√2, sin 135° = ½√2. √50 · ½√2 = 5. Hasil −5 + 5i.", ["kompleks", 3], "l"], ["Analisis", "Jika z³ = −1 + i, maka (k = 0, 1, 2) ….", ["z = 2<sup>1/6</sup>[cos(π/12 + 2kπ/3) + i sin(π/12 + 2kπ/3)]", "z = 2<sup>1/6</sup>[cos(π/4 + 2kπ/3) + i sin(π/4 + 2kπ/3)]", "z = 2<sup>1/6</sup>[cos(π/4 + 2kπ) + i sin(π/4 + 2kπ)]", "z = 2<sup>1/6</sup>[cos(3π/4 + 2kπ/3) + i sin(3π/4 + 2kπ/3)]", "z = 2<sup>1/6</sup>[cos(2π/12 + 2kπ/3) + i sin(2π/12 + 2kπ/3)]"], 1, "−1 + i = √2 cis(3π/4). Akar ke-3: (√2)<sup>1/3</sup> = 2<sup>1/6</sup>, sudut (3π/4 + 2kπ)/3 = π/4 + 2kπ/3.", ["kompleks", 5], "l"], ["Konsep", "Jika z⁸ = 1, maka z = … (k = 0, 1, …, 7)", ["cos(kπ/8) + i sin(kπ/8)", "cos(kπ/2) + i sin(kπ/2)", "cos(2kπ) + i sin(2kπ)", "cos(kπ/4) + i sin(kπ/4)", "cos(kπ/8) − i sin(kπ/8)"], 3, "1 = cis 0. Akar ke-8: sudut (0 + 2kπ)/8 = kπ/4.", ["kompleks", 5], "l"], ["Analisis", "Given |a| = 12, |b| = 5 and |a − b| = 8. Find cos(a, b).", ["<span class=\"frac\"><i>3</i><i>8</i></span>", "<span class=\"frac\"><i>7</i><i>8</i></span>", "<span class=\"frac\"><i>3</i><i>4</i></span>", "<span class=\"frac\"><i>5</i><i>13</i></span>", "<span class=\"frac\"><i>12</i><i>13</i></span>"], 1, "64 = 144 + 25 − 2a·b → a·b = 52,5. cos = 52,5/60 = 7/8.", ["vektor", 5], "l"], ["Analisis", "Given |a| = 7, |b| = 5 and |a + b| = √73. Find |a − b|.", ["5√3", "8", "13", "15", "17"], 0, "73 = 49 + 25 + 2a·b → a·b = −½. |a − b|² = 74 + 1 = 75 → 5√3.", ["vektor", 5], "l"], ["Hitung", "Jika P(2, 2, 0), Q(−1, 0, 2), dan R(0, 4, 3), maka luas segitiga PQR = … satuan luas.", ["5½", "6½", "7½", "8½", "9½"], 2, "PQ = (−3, −2, 2), PR = (−2, 2, 3). PQ × PR = (−10, 5, −10), panjang 15. Luas = 7½.", ["vektor", 4], "l"], ["Hitung", "Jika 2(−1, ½, −½) + 3(4, 0, 3) + k(2, 1, 3) = (2, −3, −4), maka k = ….", ["−6", "−4", "−2", "2", "4"], 1, "Komponen y: 1 + 0 + k = −3 → k = −4.", ["vektor", 1], "l"], ["Hitung", "Diketahui P(−3, −1, −5), Q(−1, 2, 0), dan R(1, 2, −2). Jika PQ = a dan QR + PR = b, maka a · b = ….", ["16", "22", "26", "30", "38"], 2, "a = PQ = (2, 3, 5). QR = (2, 0, −2), PR = (4, 3, 3) → b = (6, 3, 1). a · b = 12 + 9 + 5 = 26.", ["vektor", 2], "l"], ["Hitung", "Jika |a| = 4 dan |b| = |OB| dengan OB = 3i + 4k dan ∠AOB = 60°, maka OA · OB = ….", ["16", "14", "10", "8", "6"], 2, "|OB| = 5. OA · OB = 4 · 5 · cos 60° = 10.", ["vektor", 2], "l"], ["Hitung", "Diketahui a = 2i − 3j + xk dan b = i + 4j − 5k. Jika a tegak lurus b, maka nilai x adalah ….", ["2", "1", "0", "−1", "−2"], 4, "2 − 12 − 5x = 0 → x = −2.", ["vektor", 2], "l"], ["Hitung", "Nilai kosinus sudut antara p = 3i − 4j dan q = 2i − 2j sama dengan ….", ["<span class=\"frac\"><i>5</i><i>10</i></span>√2", "<span class=\"frac\"><i>6</i><i>10</i></span>√2", "<span class=\"frac\"><i>7</i><i>10</i></span>√2", "<span class=\"frac\"><i>8</i><i>10</i></span>√2", "<span class=\"frac\"><i>9</i><i>10</i></span>√2"], 2, "p · q = 14, |p| = 5, |q| = 2√2. cos = 14/(10√2) = (7/10)√2.", ["vektor", 2], "l"], ["Hitung", "Diketahui a = (3, 1, 5) dan b = (1, −2, 2). Proyeksi vektor a pada b adalah vektor c. Vektor c adalah ….", ["<span class=\"frac\"><i>11</i><i>9</i></span>i − <span class=\"frac\"><i>22</i><i>9</i></span>j + <span class=\"frac\"><i>22</i><i>9</i></span>k", "i − 2j + 2k", "<span class=\"frac\"><i>11</i><i>3</i></span>i − <span class=\"frac\"><i>22</i><i>3</i></span>j + <span class=\"frac\"><i>22</i><i>3</i></span>k", "<span class=\"frac\"><i>11</i><i>9</i></span>i + <span class=\"frac\"><i>22</i><i>9</i></span>j − <span class=\"frac\"><i>22</i><i>9</i></span>k", "<span class=\"frac\"><i>33</i><i>35</i></span>i + <span class=\"frac\"><i>11</i><i>35</i></span>j + <span class=\"frac\"><i>55</i><i>35</i></span>k"], 0, "c = (a·b/|b|²) b = (11/9)(1, −2, 2). <i>(Di PDF tidak ada opsi yang benar; opsinya sudah diperbaiki.)</i>", ["vektor", 3], "l"], ["Hitung", "Akar-akar rasional dari 2x³ − 3x² − 2x + 3 = 0 adalah ….", ["1, −1, <span class=\"frac\"><i>2</i><i>3</i></span>", "1, −1, <span class=\"frac\"><i>3</i><i>2</i></span>", "2, 1, <span class=\"frac\"><i>1</i><i>3</i></span>", "1, −2, <span class=\"frac\"><i>2</i><i>3</i></span>", "−1, 2, <span class=\"frac\"><i>2</i><i>3</i></span>"], 1, "P(1) = 0. Horner: 2x² − x − 3 = (2x − 3)(x + 1). Akar 1, −1, 3/2.", ["polinom", 5], "l"], ["Analisis", "Persamaan 2x³ + 3x² + px + 8 = 0 mempunyai sepasang akar yang berbalikan. Maka nilai p = ….", ["−18", "−16", "−10", "−8", "−3"], 0, "Hasil kali akar = −8/2 = −4. Akar berbalikan kali 1 → akar ketiga −4. P(−4) = 0 → −128 + 48 − 4p + 8 = 0 → p = −18.", ["polinom", 5], "l"], ["Analisis", "f(x) dibagi (x − 1) bersisa 4, dibagi (x + 3) bersisa −5. g(x) dibagi (x − 1) bersisa 2, dibagi (x + 3) bersisa 4. Jika h(x) = f(x)·g(x), sisa h(x) dibagi (x² + 2x − 3) adalah ….", ["6x + 2", "x + 7", "7x + 1", "−7x + 15", "15x − 7"], 2, "h(1) = 8, h(−3) = −20. m + n = 8, −3m + n = −20 → m = 7, n = 1.", ["polinom", 4], "l"], ["Analisis", "f(x) dibagi (x + 1) sisanya 10 dan dibagi (2x − 3) sisanya 5. Jika f(x) dibagi (2x² − x − 3), sisanya adalah ….", ["−2x + 8", "−2x + 12", "−x + 4", "−5x + 5", "−5x + 15"], 0, "−m + n = 10, 3m/2 + n = 5 → m = −2, n = 8.", ["polinom", 4], "l"], ["Jebakan", "Akar-akar x³ − x² + ax + 72 = 0 adalah x₁, x₂, x₃. Jika salah satu akarnya 3 dan x₁ < x₂ < x₃, maka x₁ − x₂ − x₃ = ….", ["−13", "−7", "−5", "5", "7"], 0, "P(3) = 0 → a = −30. (x − 3)(x + 6)(x − 4) → x₁ = −6, x₂ = 3, x₃ = 4. −6 − 3 − 4 = −13.", ["polinom", 5], "l"], ["Hitung", "Sisa pembagian (x⁴ − 4x³ + 3x² − 2x + 1) oleh (x² − x − 2) adalah ….", ["−6x + 5", "−6x − 5", "6x + 5", "6x − 5", "6x − 6"], 0, "P(2) = −7, P(−1) = 11. 2m + n = −7, −m + n = 11 → m = −6, n = 5.", ["polinom", 4], "l"], ["Analisis", "f(x) dibagi 2x − 1 sisanya 7 dan x² + 2x − 3 adalah faktor dari f(x). Sisa pembagian f(x) oleh 2x² + 5x − 3 adalah ….", ["2x + 6", "2x − 6", "−2x + 6", "x + 3", "x − 3"], 0, "2x² + 5x − 3 = (2x − 1)(x + 3). f(½) = 7, f(−3) = 0 (karena x + 3 faktor). m/2 + n = 7, −3m + n = 0 → m = 2, n = 6.", ["polinom", 4], "l"], ["Hitung", "Nilai a + b dari <span class=\"frac\"><i>3x − 2</i><i>x² − 3x + 2</i></span> = <span class=\"frac\"><i>a</i><i>x − 1</i></span> + <span class=\"frac\"><i>b</i><i>x − 2</i></span> adalah ….", ["3", "4", "5", "6", "7"], 0, "3x − 2 = a(x − 2) + b(x − 1). x = 1 → a = −1; x = 2 → b = 4. a + b = 3.", ["polinom", 4], "l"], ["Analisis", "Akar-akar x³ + 2x² − 3x − 5 = 0 adalah x₁, x₂, x₃. (i) x₁ + x₂ + x₃ = −2; (ii) x₁x₂ + x₁x₃ + x₂x₃ = −3; (iii) 1/x₁ + 1/x₂ + 1/x₃ = −3/5; (iv) 1/(x₁x₂) + 1/(x₁x₃) + 1/(x₂x₃) = −2/5. Pernyataan yang benar adalah ….", ["1, 2, 3", "1, 3", "2, 4", "4 saja", "1, 2, 3, 4"], 4, "Σx = −2, Σx₁x₂ = −3, x₁x₂x₃ = 5. (iii) = Σx₁x₂ / x₁x₂x₃ = −3/5. (iv) = Σx / x₁x₂x₃ = −2/5. Semua benar.", ["polinom", 5], "l"], ["Hitung", "Bayangan garis 6y = −3x + 18 oleh translasi <span class=\"mx\" style=\"--c:1\"><i>−3</i><i>3</i></span> adalah ….", ["6x − 3y − 27 = 0", "6x + 3y − 27 = 0", "6x + 3y + 27 = 0", "3x + 6y − 27 = 0", "3x + 6y + 27 = 0"], 3, "<span class=\"mx\" style=\"--c:1\"><i>x′</i><i>y′</i></span> = <span class=\"mx\" style=\"--c:1\"><i>x</i><i>y</i></span> + <span class=\"mx\" style=\"--c:1\"><i>−3</i><i>3</i></span> → x = x′ + 3, y = y′ − 3. 6(y′ − 3) = −3(x′ + 3) + 18 → 3x′ + 6y′ − 27 = 0.", ["transgeo", 1], "l"], ["Hitung", "ΔABC dengan A(1, 0), B(5, 0), C(4, 4) dipetakan oleh matriks <span class=\"mx\" style=\"--c:2\"><i>1</i><i>1</i><i>0</i><i>2</i></span>. Luas ΔA′B′C′ adalah ….", ["8 satuan luas", "10 satuan luas", "12 satuan luas", "14 satuan luas", "16 satuan luas"], 4, "Luas awal = ½ · 4 · 4 = 8. det = 2. Luas bayangan = 16.", ["transgeo", 5], "l"], ["Hitung", "Lingkaran x² + y² = 9 didilatasikan oleh [O, 2]. Persamaan bayangannya adalah ….", ["x² + y² = 2", "x² + y² = 4", "x² + y² = 6", "x² + y² = 36", "x² + y² = 18"], 3, "<span class=\"mx\" style=\"--c:1\"><i>x′</i><i>y′</i></span> = <span class=\"mx\" style=\"--c:2\"><i>2</i><i>0</i><i>0</i><i>2</i></span><span class=\"mx\" style=\"--c:1\"><i>x</i><i>y</i></span> → x = ½x′, y = ½y′. ¼x′² + ¼y′² = 9 → x² + y² = 36.", ["transgeo", 4], "l"], ["Hitung", "Bayangan titik P(3, 2) oleh transformasi matriks <span class=\"mx\" style=\"--c:2\"><i>1</i><i>0</i><i>0</i><i>−1</i></span> adalah ….", ["(−3, −2)", "(3, −2)", "(−3, 2)", "(−2, 3)", "(−2, −3)"], 1, "<span class=\"mx\" style=\"--c:2\"><i>1</i><i>0</i><i>0</i><i>−1</i></span><span class=\"mx\" style=\"--c:1\"><i>3</i><i>2</i></span> = <span class=\"mx\" style=\"--c:1\"><i>3</i><i>−2</i></span> (refleksi sumbu X).", ["transgeo", 2], "l"], ["Hitung", "Jika garis 3x − 2y = 6 ditranslasikan oleh <span class=\"mx\" style=\"--c:1\"><i>3</i><i>−4</i></span>, maka hasilnya adalah garis ….", ["3x − 2y = 6", "3x − 2y = 3", "3x − 2y = −11", "3x − 2y = −4", "3x − 2y = 23"], 4, "x = x′ − 3, y = y′ + 4. 3(x′ − 3) − 2(y′ + 4) = 6 → 3x′ − 2y′ = 23.", ["transgeo", 1], "l"], ["Analisis", "Parabola y = −x² + 1 direfleksikan terhadap garis y + 1 = 0. Bayangannya adalah ….", ["y = x² − 3", "y = x² − 2", "y = x² − 1", "y = −x² − 3", "y = −x² − 2"], 0, "Cermin y = −1: <span class=\"mx\" style=\"--c:1\"><i>x′</i><i>y′</i></span> = <span class=\"mx\" style=\"--c:1\"><i>x</i><i>2(−1) − y</i></span> → x = x′, y = −2 − y′. −2 − y′ = −x′² + 1 → y′ = x′² − 3. <i>(Di PDF belum ada kuncinya; kunci A.)</i>", ["transgeo", 2], "l"], ["Jebakan", "Bayangan lingkaran x² + y² − 6x + 8y + 24 = 0 oleh rotasi R(O, 90°) adalah ….", ["x² + y² + 8x + 6y + 24 = 0", "x² + y² + 8x + 6y − 24 = 0", "x² + y² + 8x − 6y + 24 = 0", "x² + y² + 8x − 6y − 24 = 0", "x² + y² − 8x − 6y + 24 = 0"], 4, "Pusat (3, −4), r = 1. <span class=\"mx\" style=\"--c:2\"><i>0</i><i>−1</i><i>1</i><i>0</i></span><span class=\"mx\" style=\"--c:1\"><i>3</i><i>−4</i></span> = <span class=\"mx\" style=\"--c:1\"><i>4</i><i>3</i></span>. (x − 4)² + (y − 3)² = 1 → x² + y² − 8x − 6y + 24 = 0.", ["transgeo", 3], "l"]];
+const L5='ABCDE',NQ=Q.length;const qnum=i=>Q.slice(0,i+1).filter(x=>x[6]===Q[i][6]).length;const setN=()=>Q.filter(x=>x[6]===S.qs).length;
+function qList(){return Q.map((q,i)=>i).filter(i=>Q[i][6]===S.qs).filter(i=>S.qf==='all'?true:S.qf==='no'?(S.ans[i]!==undefined&&S.ans[i]!==Q[i][3]):Q[i][5][0]===S.qf)}
+function stats(set){let ok=0,no=0;for(const k in S.ans){if(!Q[k]||(set&&Q[k][6]!==set))continue;(S.ans[k]===Q[k][3])?ok++:no++}const n=set?Q.filter(x=>x[6]===set).length:NQ;return{ok,no,bl:n-ok-no,n}}
+function renderQuiz(anim){const list=qList(),m=$('#qMain');
+ if(!list.length){m.innerHTML=`<div class="card empty">${S.qf==='no'?'Belum ada jawaban yang salah. Mantap, atau kamu belum mulai.':'Tidak ada soal.'}</div>`;renderGrid();return}
+ if(!list.includes(S.qi))S.qi=list[0];
+ if(S.fin&&list.every(j=>S.ans[j]!==undefined)){const st=list.filter(j=>S.ans[j]===Q[j][3]).length,pc=Math.round(st/list.length*100);
+  m.innerHTML=`<div class="card fin"><div class="hint" style="font-weight:700">Selesai!</div><div class="v">${pc}</div><p>${st} dari ${list.length} soal benar. ${pc>=85?'Keren, kamu siap PSAS!':pc>=65?'Lumayan! Cek lagi soal yang salah lewat filter "Yang salah".':'Santai, buka lagi materinya lewat tautan di pembahasan, lalu coba ulang.'}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" data-a="qf" data-f="no">Lihat yang salah</button><button class="btn" data-a="qback">Tinjau soal</button></div></div>`;renderGrid();return}
+ const pos=list.indexOf(S.qi),i=S.qi,q=Q[i],a=S.ans[i],done=a!==undefined,lk=q[5];
+ m.innerHTML=`<div class="card qcard ${anim?'sw2':''}"><div class="qtop"><span class="qno">${S.qs==='b'?'Level Biasa':'Level Lanjut'} · Soal ${qnum(i)}</span><span class="badge ${q[0]==='Jebakan'?'gold':''}">${q[0]}</span></div>
+  <div class="qq">${q[1]}</div>
+  <div class="opts ${done?'lock':''}">${q[2].map((o,j)=>`<button class="op ${done&&j===q[3]?'ok':''} ${done&&j===a&&a!==q[3]?'no':''}" data-a="ans" data-j="${j}"><span class="l">${L5[j]}</span><span>${o}</span></button>`).join('')}</div>
+  ${done?`<div class="why ${a===q[3]?'ok':'no'}"><h5>${a===q[3]?'Benar!':'Belum tepat, jawabannya '+L5[q[3]]}</h5><p>${q[4]}</p><a href="#${lk[0]}" data-a="learn" data-b="${lk[0]}" data-i="${lk[1]}">Pelajari lagi: ${CH[lk[0]].steps[lk[1]].t} →</a></div>`:''}
+  <div class="qfoot"><button class="btn" data-a="qprev" ${pos===0?'disabled':''}>← Sebelumnya</button><button class="btn primary" data-a="qnext">${pos===list.length-1?'Lihat hasil':'Berikutnya →'}</button></div></div>`;renderGrid()}
+function renderGrid(){const st=stats(S.qs);$('#scO').textContent='/ '+st.n+' benar';$('#sc').textContent=st.ok;$('#nOk').textContent=st.ok;$('#nNo').textContent=st.no;$('#nBl').textContent=st.bl;
+ $('#sbOk').style.width=st.ok/st.n*100+'%';$('#sbNo').style.width=st.no/st.n*100+'%';
+ $('#grid').innerHTML=qList().map(i=>{const a=S.ans[i];return `<button class="${a===undefined?'':a===Q[i][3]?'ok':'no'} ${i===S.qi?'cur':''}" data-a="qgo" data-i="${i}" aria-label="Soal ${qnum(i)}">${qnum(i)}</button>`}).join('');
+ $$('#qFilter button').forEach(b=>b.classList.toggle('on',b.dataset.f===S.qf));$$('#qSet button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.qs));renderHome()}
+
+/* ===== beranda ===== */
+const HAF=[['i² = −1','pangkat i: sisa bagi 4'],['z⁻¹ = z̄ / |z|²','invers ≠ konjugat'],['(r cis θ)ⁿ = rⁿ cis nθ','De Moivre'],['wₖ = ⁿ√r cis((θ + 360°k)/n)','akar ke-n, k = 0…n−1'],['a · b = |a||b| cos θ','dot product'],['proj = (a·b / |b|²) b','proyeksi vektor'],['L = ½|AB × AC|','luas segitiga 3D'],['|a ± b|² = |a|² + |b|² ± 2a·b','identitas'],['Sisa (ax − b) = P(b/a)','teorema sisa'],['Σx = −b/a, Πx = −d/a','Vieta kubik'],['(x′, y′) = M (x, y)','lalu nyatakan x, y'],['Luas′ = |det M| × L','komposisi M₂M₁']];
+function renderHome(){const n=k=>[...S.done].filter(x=>x.startsWith(k+':')).length;let tot=0;['kompleks','vektor','polinom','transgeo'].forEach(k=>{const d=n(k);tot+=d;$('#pb-'+k).style.width=d/6*100+'%'});const st=stats();
+ $('#heroDone').textContent=tot;$('#kpiPct').textContent=Math.round(tot/24*100)+'%';$('#pb-latihan').style.width=(st.ok+st.no)/NQ*100+'%';
+ $('#heroScore').textContent=st.ok+st.no?Math.round(st.ok/(st.ok+st.no)*100)+'%':'–';$('#heroScoreS').textContent=st.ok+st.no?`${st.ok} benar dari ${st.ok+st.no}`:'belum mulai'}
+function initHome(){const c=60,R=40;let s=`<circle cx="${c}" cy="${c}" r="${R}" style="fill:none;stroke:var(--rln);stroke-width:2;stroke-dasharray:4 4"/><line x1="8" y1="${c}" x2="112" y2="${c}" style="stroke:var(--ln)"/><line x1="${c}" y1="8" x2="${c}" y2="112" style="stroke:var(--ln)"/>`;[0,120,240].forEach((a,i)=>{const x=c+R*Math.cos(a*Math.PI/180),y=c-R*Math.sin(a*Math.PI/180);s+=`<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" style="stroke:var(--red);stroke-width:2.5"/><circle cx="${x}" cy="${y}" r="5" style="fill:var(--red)"/>`});$('#miniRoots').innerHTML=s;
+ const m=['i⁴ⁿ⁺³ = <b>−i</b>','|z| = <b>√(a² + b²)</b>','a ⊥ b ⇔ <b>a · b = 0</b>','Sisa = <b>P(a)</b>','f ∘ g → <b>F · G</b>','Luas′ = <b>|det M| · L</b>','R₉₀ = <b>[[0, −1], [1, 0]]</b>','(−x)² = <b>x²</b>'].map(x=>`<span>${x}</span><span class="h">/</span>`).join('');
+ $('#marq').innerHTML=m+m;$('#hafal').innerHTML=HAF.map(h=>`<div class="card hf lift"><div class="v">${h[0]}</div><div class="l">${h[1]}</div></div>`).join('')}
+
+/* ===== navigasi ===== */
+const PAGES=['beranda','kompleks','vektor','polinom','transgeo','latihan'];let pt=null;
+function setNav(id){$$('nav.menu a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));const a=$(`nav.menu a[data-p="${id}"]`),pl=$('#pill');if(a){pl.style.left=a.offsetLeft+'px';pl.style.width=a.offsetWidth+'px'}
+ const menu=$('#menu');if(a&&menu.scrollWidth>menu.clientWidth)menu.scrollTo({left:a.offsetLeft-menu.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})}
+function show(id,anim=true){if(!PAGES.includes(id))id='beranda';if(id===S.page)return;
+ const pi=PAGES.indexOf(S.page),ni=PAGES.indexOf(id),dx=pi===-1||ni>=pi?'28px':'-28px';
+ const cur=S.page?$(`.page[data-p="${S.page}"]`):null,nx=$(`.page[data-p="${id}"]`);S.page=id;setNav(id);clearTimeout(pt);
+ $$('.page').forEach(p=>{if(p!==cur)p.classList.remove('on','enter','leave')});
+ const go=()=>{if(cur)cur.classList.remove('on','leave','enter');nx.style.setProperty('--dx',dx);nx.classList.add('on');nx.classList.remove('enter');void nx.offsetWidth;if(anim)nx.classList.add('enter');scrollTo(0,0);
+  if(CH[id])renderStep(id,false);if(id==='latihan'){S.fin=false;renderQuiz(false)}
+  document.title=(id==='beranda'?'':({kompleks:'Kompleks',vektor:'Vektor',polinom:'Polinom',transgeo:'Transgeo',latihan:'Latihan'})[id]+' · ')+'Belajar MTKL XI';onScroll()};
+ if(cur&&anim){cur.style.setProperty('--dx',dx);cur.classList.add('leave');pt=setTimeout(go,230)}else go()}
+function nav(id){if(id===S.page){scrollTo({top:0,behavior:'smooth'});return}try{history.pushState(null,'','#'+id)}catch(e){}SFX.click();show(id,true)}
+addEventListener('hashchange',()=>show(location.hash.slice(1)||'beranda'));
+addEventListener('popstate',()=>show(location.hash.slice(1)||'beranda'));
+
+/* ===== tema ===== */
+const THEMES=[['navy','Putih · Navy','#0f1e3d'],['biru','Putih · Biru','#1d4ed8'],['hijau','Putih · Hijau','#166534'],['merah','Merah Putih','#c8102e']];
+let theme='navy';try{theme=localStorage.getItem(TKEY)||'navy'}catch(e){}
+function applyTheme(t,ann){theme=t;if(t==='navy')delete document.documentElement.dataset.accent;else document.documentElement.dataset.accent=t;try{localStorage.setItem(TKEY,t)}catch(e){}
+ $('#tlist').innerHTML=THEMES.map(x=>`<button class="tsw ${x[0]===theme?'on':''}" data-a="theme" data-t="${x[0]}" role="menuitemradio" aria-checked="${x[0]===theme}"><i style="background:${x[2]}">${x[0]===theme?'✓':''}</i>${x[1]}</button>`).join('');
+ const c=THEMES.find(x=>x[0]===theme)||THEMES[0];$('#fTheme').textContent='Tema: '+c[1];if(ann)toast('Tema: '+c[1])}
+function closeTpop(){$('#tpop').classList.remove('open');$('#btnTheme').setAttribute('aria-expanded','false')}
+
+/* ===== event ===== */
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),2400)}
+function syncSfx(){$('#btnSfx').classList.toggle('on',S.sfx);$('#icoS').innerHTML=S.sfx?'<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>':'<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/>';$('#fSfx').textContent=S.sfx?'Matikan suara':'Nyalakan suara'}
+let mode='all';
+function openModal(t,pp,m){mode=m;$('#mT').textContent=t;$('#mP').textContent=pp;$('#modal').classList.add('open');SFX.click()}
+function closeModal(){$('#modal').classList.remove('open')}
+function qTop(){if(innerWidth<900){const t=$('#qMain').getBoundingClientRect().top+scrollY-$('#top').offsetHeight-10;if(scrollY>t)scrollTo({top:t,behavior:'smooth'})}}
+const setSel=(k,v)=>{S.sel[k]=v;rerender();SFX.click()};
+const A={
+ prev:e=>goStep(e.dataset.b,S.step[e.dataset.b]-1,true),
+ next:e=>{const b=e.dataset.b;if(S.step[b]<CH[b].steps.length-1)goStep(b,S.step[b]+1,true);else nav(CH[b].next)},
+ go:e=>goStep(e.dataset.b,+e.dataset.i,false),
+ op:e=>setSel('op',e.dataset.v),pk:e=>setSel('pk',e.dataset.v),rf:e=>setSel('rf',e.dataset.v),rd:e=>setSel('rd',+e.dataset.v),
+ g:e=>{const g=e.dataset.g,i=+e.dataset.i,n=+e.dataset.n;S.g[g+i]=n;(n===+e.dataset.ok?SFX.ok():SFX.no());rerender()},
+ stp:e=>{const k=e.dataset.k;S.stp[k]=(S.stp[k]||1)+1;rerender();SFX.step()},stpr:e=>{S.stp[e.dataset.k]=1;rerender();SFX.click()},
+ ans:e=>{const j=+e.dataset.j;if(S.ans[S.qi]!==undefined)return;S.ans[S.qi]=j;save();(j===Q[S.qi][3]?SFX.ok():SFX.no());renderQuiz(false)},
+ qnext:()=>{const l=qList(),p=l.indexOf(S.qi);if(p<l.length-1){S.qi=l[p+1];renderQuiz(true);SFX.click()}else if(l.every(j=>S.ans[j]!==undefined)){S.fin=true;renderQuiz(true);SFX.win()}else{S.qi=l.find(j=>S.ans[j]===undefined);renderQuiz(true);toast('Masih ada soal yang belum dijawab')}qTop()},
+ qprev:()=>{const l=qList(),p=l.indexOf(S.qi);if(p>0){S.qi=l[p-1];renderQuiz(true);SFX.click()}qTop()},
+ qgo:e=>{S.qi=+e.dataset.i;S.fin=false;renderQuiz(true);SFX.click();qTop()},
+ qf:e=>{S.qf=e.dataset.f;S.fin=false;const l=qList();if(l.length)S.qi=l[0];renderQuiz(true);SFX.click()},
+ qback:()=>{S.fin=false;S.qi=qList()[0];renderQuiz(true)},
+ qreset:()=>openModal('Ulangi latihan?','Semua jawaban latihan dihapus. Progres materi tetap tersimpan.','quiz'),
+ learn:e=>{S.step[e.dataset.b]=+e.dataset.i;save()},
+ sfx:()=>{S.sfx=!S.sfx;save();syncSfx();if(S.sfx)SFX.ok();toast(S.sfx?'Efek suara aktif':'Efek suara dimatikan')},
+ wipe:()=>openModal('Hapus semua progres?','Materi yang sudah dibaca dan semua jawaban latihan akan dihapus.','all'),
+ mno:()=>closeModal(),
+ myes:()=>{if(mode==='all'){S.done.clear();S.step={kompleks:0,vektor:0,polinom:0,transgeo:0}}S.ans={};S.fin=false;S.qi=0;save();closeModal();renderHome();if(S.page==='latihan')renderQuiz(true);if(CH[S.page])renderStep(S.page,false);toast('Progres dihapus')},
+ totop:()=>scrollTo({top:0,behavior:'smooth'}),
+ tpop:()=>{const p=$('#tpop'),o=!p.classList.contains('open');p.classList.toggle('open',o);$('#btnTheme').setAttribute('aria-expanded',String(o));SFX.click()},
+ theme:e=>{applyTheme(e.dataset.t,true);closeTpop();SFX.pop()},
+ tcycle:()=>{const i=THEMES.findIndex(x=>x[0]===theme);applyTheme(THEMES[(i+1)%THEMES.length][0],true);SFX.pop()}
+};
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.tools'))closeTpop();
+ const t=e.target.closest('[data-a]');
+ if(t&&A[t.dataset.a]){A[t.dataset.a](t);if(t.tagName!=='A')return}
+ const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!PAGES.includes(id))return;e.preventDefault();nav(id)});
+let inT;
+const TEXTK=['hc','kc','tc','vc','c1','c2'];
+function onIn(e){const el=e.target;
+ if(el.dataset.in){const k=el.dataset.in;if(TEXTK.includes(k)){S.sel[k]=el.value}else{const v=parseFloat(el.value);if(!Number.isFinite(v))return;S.sel[k]=v}
+  clearTimeout(inT);if(el.tagName==='SELECT')rerender(false);else inT=setTimeout(()=>rerender(true),400);return}
+ if(el.dataset.v&&el.tagName==='INPUT'){const v=parseFloat(el.value);if(!Number.isFinite(v))return;S.sel[el.dataset.v][+el.dataset.i]=v;clearTimeout(inT);inT=setTimeout(()=>rerender(true),400);return}
+ if(el.dataset.m){const v=parseFloat(el.value);if(!Number.isFinite(v))return;S.sel[el.dataset.m][+el.dataset.r][+el.dataset.c]=v;clearTimeout(inT);inT=setTimeout(()=>rerender(true),400)}}
+document.addEventListener('input',onIn);document.addEventListener('change',e=>{if(e.target.tagName==='SELECT')onIn(e)});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeModal();closeTpop()}
+ if(e.target.closest('input,select'))return;
+ if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const d=e.key==='ArrowRight'?1:-1;
+ if(CH[S.page])goStep(S.page,S.step[S.page]+d,false);
+ if(S.page==='latihan')(d>0?A.qnext:A.qprev)()});
+$('#qFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(b)A.qf(b)});
+$('#qSet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.qs=b.dataset.s;S.qf='all';S.fin=false;S.qi=qList()[0];renderQuiz(true);SFX.click()});
+$('#btnSfx').addEventListener('click',A.sfx);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function onScroll(){const y=scrollY;$('#top').classList.toggle('sc',y>8);const h=document.documentElement.scrollHeight-innerHeight;$('#progress').style.transform=`scaleX(${h>0?y/h:0})`}
+let tk=false;addEventListener('scroll',()=>{if(!tk){requestAnimationFrame(()=>{onScroll();tk=false});tk=true}},{passive:true});
+addEventListener('resize',()=>setNav(S.page));
+
+for(const k in CH)$('#t-'+k).innerHTML=shell(k);
+syncSfx();applyTheme(theme,false);initHome();renderHome();
+const start=(location.hash||'').slice(1);
+setTimeout(()=>{$('#intro').classList.add('done');show(PAGES.includes(start)?start:'beranda',true)},1100);
+}
+</script>
+</body>
+</html>
